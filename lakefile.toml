@@ -1,0 +1,9 @@
+name = "beacon_finite_closure_economics"
+version = "0.1.0"
+defaultTargets = ["AssuranceEconomics"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "AssuranceEconomics"
