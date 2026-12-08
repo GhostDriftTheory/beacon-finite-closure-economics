@@ -1,0 +1,247 @@
+# Beacon × Finite Closure — Mathematical Foundations of Assurance Economics
+
+[![Verify Lean proofs](https://github.com/GhostDriftTheory/beacon-finite-closure-economics/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/GhostDriftTheory/beacon-finite-closure-economics/actions/workflows/verify.yml)
+
+**AI Assurance, Inc. / 株式会社AIアシュアランス**
+
+**Reducing the work required to sustain assurance — without sacrificing justified decisions, legitimate freedom of action, or responsibility continuity.**
+
+As AI-enabled systems grow and operating conditions change, the cost of assurance is not just the cost of running a verifier. Organizations must decide what to observe, which technical settings are necessary, which previous results remain valid, and which responsibilities must be carried forward. Repeating this work unnecessarily can make otherwise rigorous assurance difficult to sustain.
+
+This repository studies the mathematical conditions under which that work can be reduced. It is the third part of the Beacon × finite closure research framework, following its [finite-assurance foundations](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations) and [responsibility foundations](https://github.com/GhostDriftTheory/responsibility-os-foundations).
+
+The central question is:
+
+> **As complexity, experience and environmental change accumulate, which distinctions must an organization preserve to retain its required assurance and legitimate choices, and which observations, settings and repeated work can it safely avoid?**
+
+The objective is not to make every decision automatically, to guarantee every possible AI behavior, or to minimize cost by weakening a requirement. It is to make responsible operation economically sustainable under explicitly declared conditions.
+
+**One Lean source · 185 explicit theorem declarations · 7 tracked files · no external Lake packages or Python dependency.**
+
+[Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction)
+
+## 1. Five economic principles
+
+The following principles describe the wider research program and the economic mechanisms formalized in this release. Each benefit is conditional, not an empirical claim about all implementations.
+
+| Principle | Economic rationale | Mathematical condition |
+|---|---|---|
+| **Stable judgment origin** | Avoid rebuilding the underlying judgment framework merely because operating conditions change. | Keep the subject's foundational purpose distinct from current rules, models and evidence. Re-evaluate changed premises; preserve the sources of outstanding duties. |
+| **Accumulated judgment capability** | Use experience as an asset: establish more justified decisions, particularly refutations of unsuitable options, rather than repeatedly considering them from scratch. | Sound, consistent evidence addition preserves established acceptance and refutation within fixed semantics. Withdrawal or changed requirements may require new evaluation. |
+| **Complexity absorption** | Prevent growth in the underlying system from automatically becoming growth in the information that must be managed for assurance. | A smaller representation must preserve the required future answers and permit exact updates under the declared events. Cost preservation requires additional conditions. |
+| **Goal-derived configuration** (operational intuitiveness) | Let authorized decision makers specify the purpose, legitimate choices and trade-offs, instead of independently tuning every technical parameter. | Derive sufficient observation and configuration conditions; select lawful settings within the checked candidate space. Retain the policy distinctions that affect legitimate outcomes. |
+| **Cross-assurance economics** | Enable reuse of relevant mathematical work across AI assurance, system safety and cyber assurance, while retaining the independent requirements of each. | Match the relevant numerical and relational premises, preserve the evidence semantics, and maintain current independent gates and responsibility records. Sharing a proof does not merge distinct guarantees. |
+
+The two central mechanisms are **complexity absorption** and **goal-derived configuration**. The former limits the information needed to answer the declared questions; the latter separates decisions that genuinely require authority or value judgments from technical conditions that can be derived mathematically.
+
+For example, when a guarantee determines the observation precision needed, a user need not choose that precision as an independent policy parameter. But a mathematical pass cannot supply authorization, execution evidence or proof of the intended effect. The goal is to reduce avoidable work, not responsibility.
+
+## 2. Machine-checked economic results
+
+The following results belong to the **published Lean source**, not to the larger private research experiments. The costs are explicitly assigned model units, not measured currency, CPU time or staff effort.
+
+| Economic mechanism | Exact result | What the result means |
+|---|---|---|
+| Goal-derived observation precision | **Error ≤ 1/3** still permits exact input-code identification in the declared rational dynamics. | A specified assurance threshold can be decided without demanding exact measurement. |
+| Complexity absorption | **7 nonempty code sets → 6 endpoint states**, exactly, for the restricted future-query and update model. | Different internal information states need not be managed separately when the permitted future answers cannot distinguish them. |
+| Adaptive observation (declared model) | Optimal fixed selection: **6**; optimal adaptive selection: **32/7** (model cost units). | Adaptive acquisition can lower cost without changing the required answers. Any system with the same observation and adaptive capabilities can attain the same optimum. |
+| Evidence lifetime (declared model) | Three short-certificate purchases: **6**; one long certificate: **4** (model cost units, three reviews). | A longer certified lifetime can lower cumulative cost under the declared validity and pricing assumptions, regardless of the implementing framework. |
+| Certified reuse | `16 + 3T < 12T` if and only if the number of uses `T ≥ 2`. | Construction and maintenance costs can be amortized, but reuse can be the more expensive choice for a single use. |
+
+### 2.1 From a numerical guarantee to a sufficient observation
+
+Consider the two matrices derived from the public Beacon model:
+
+$$
+T_j=\frac{1}{9600}\begin{pmatrix}1200+j&-1\\-1&1200+j\end{pmatrix},\qquad j\in\{0,1\}.
+$$
+
+Starting at zero, each step uses either matrix and an input $k_t e_0$ with $k_t\in\{0,1,2\}$. The signed dynamics give the latest-input residual bound $0\le x_{t+1,0}-k_t\le R$, where $R=8406/29393$. With rational measurement error $|e|\le1/3$, a report for code $k$ belongs to $[k-1/3,\ k+R+1/3]$. Since $R+2/3<1$, neighboring report bands are disjoint.
+
+For the declared thresholds $q+1/2$ with $q\in\{0,1\}$, identifying the latest input also identifies whether the two-coordinate infinity-norm bound is satisfied. Both existence and uniqueness of the decoded code are proved. The proof is by a trajectory invariant over arbitrary finite time, not just a numerical sample.
+
+**The assurance requirement determines the necessary distinction; the observation is selected to preserve it.** A lower-priced observation is beneficial if it meets that requirement, but the theorem does not establish sensor prices or an improvement over every other numerical method.
+
+See `Numeric.trajectory_invariant`, `Numeric.trajectory_rescaled_report_decodes` and `Numeric.trajectory_report_threshold_iff`.
+
+### 2.2 An exact optimal acquisition cost, not just a heuristic
+
+In the seven-world model, $(b,a,c)\in\{0,1\}^3$ and $b+a+c\le2$. The required answers are whether the total input, AI difference and external-intervention difference are zero. The model offers five observations at fixed synthetic prices and assumes a uniform prior.
+
+| Strategy | Minimum expected acquisition cost |
+|---|---:|
+| Choose a fixed sufficient observation set before any results are known | 6 |
+| Choose observations adaptively after earlier results | $32/7$ |
+
+Observing $a$ and $c$ costs 4. Only when both are zero does the remaining answer require $b$, which occurs in two of the seven worlds. The expected cost is therefore $4+(2/7)\times2=32/7$.
+
+Lean verifies the required answers for every world, a finite lower-bound certificate, and a general lower-bound argument for every finite correct decision tree in the declared model. The exhibited tree attains that bound. It also proves the lower bound for every sufficient fixed selection.
+
+Relative to the optimal fixed selection, the reduction in this model is $(6-32/7)/6=5/21\approx23.8\%$. This quantifies the value of adaptive acquisition under the declared assumptions, not a Beacon-specific saving or a measured advantage over an independent product. **Any system with the same observation options, adaptive capability and costs can attain the same optimum.** The observation problem concerns deterministic probes and one review; it does not price a complete assurance lifecycle.
+
+See `ObservationExample.world_cost_sum_lower_bound`, `ObservationExample.optimalTree_cost` and `ObservationExample.every_sufficient_static_selection_costs_six`.
+
+### 2.3 Why lifetime changes what is economical
+
+In a separate model, a short certificate costs 2 and covers one review. A long certificate costs 4 and remains valid throughout the declared review period with zero reuse cost.
+
+| Review horizon | Repeated short purchases | Long certificate | Optimal cost |
+|---|---:|---:|---:|
+| One review | 2 | 4 | 2 |
+| Three reviews | 6 | 4 | 4 |
+
+The short certificate wins at first; the long certificate wins over three reviews. The relative reduction over three reviews in this model is $(6-4)/6=1/3\approx33.3\%$. This quantifies the value of a longer certified lifetime under the declared prices and zero reuse cost, not a Beacon-specific saving or a product comparison. Any system with the same certificate choices, validity and costs can attain the same optimum. A separate reuse inequality includes initial construction and recurring maintenance costs, with an exact break-even threshold. These examples illustrate why instantaneous acquisition cost and lifecycle cost must not be conflated. If validity, renewal or maintenance assumptions change, the optimum may change as well.
+
+## 3. The central mathematical contribution
+
+It is possible to preserve today's verdict while losing the information needed for tomorrow's decision. It is also possible to preserve every specified judgment and still lose the ability to choose the cheapest lawful action later. The economics layer distinguishes these cases.
+
+`Integration.joint_future_choices_and_cost` proves simultaneous preservation under a **single information-state projection** $\phi$. Its contracts require:
+
+1. Current required outputs and exact updates under the declared events.
+2. Preservation of every legitimate choice, not merely one common acceptable outcome.
+3. The same legal action menus and immediate and terminal costs.
+4. The same aggregate transition mass into each projected state.
+
+Under these conditions, the reference and projected models give the same required output and the same legitimate choices after every finite declared event sequence. Their optimal finite-horizon costs also agree:
+
+$$
+V_H^*(s)=\bar V_H^*(\phi(s)).
+$$
+
+The value result is derived by finite-horizon induction from the action and transition contracts. It is not assumed as a premise. An optimal action in the projected model can be lifted to the original model under the corresponding cost contract.
+
+This conditional theorem connects semantic sufficiency with economic sufficiency. It does not automatically construct a suitable projection, align arbitrary deterministic and stochastic models, or prove that the cost of constructing and maintaining the projection is lower. The concrete numerical, observation, lifetime and responsibility examples verify specified mechanisms; they are not one complete deployment-level cost theorem.
+
+### Boundaries that matter in practice
+
+| Tempting simplification | Why it can fail |
+|---|---|
+| Keep only current PASS/HOLD results. | Two evidence states can produce the same current answer and different answers after a withdrawal or new observation. |
+| Keep only the minimum and maximum possible values. | The sets `{0,2}` and `{0,1,2}` share endpoints; adding the same evidence `k ≤ 1` distinguishes them for the threshold 0. |
+| Remove a policy distinction because one action works for both policies. | This may discard other legitimate choices. Preserving all options requires equality of the allowed sets on the same message class. |
+| Reduce both policy inputs and state information separately. | Their combination may lose a distinction that each separate reduction relied on. The joint interface needs its own proof. |
+| Reuse a PASS without checking responsibility. | A recovered proof or transfer to a new holder does not terminate a pending duty. A matching authorized closure receipt is required. |
+
+The Lean development also proves an information lower bound: an encoding that answers every permitted independent named-support query must distinguish the underlying Boolean profiles. This prevents a universal constant-size summary when the number of independently relevant distinctions grows. A bounded online representation does not imply bounded total historical storage.
+
+### Principal formal results
+
+All declarations below are in the `AssuranceEconomics` namespace. The complete map, hypotheses and proof boundaries are in [research_report.md](research_report.md).
+
+| Research question | Representative checked declarations |
+|---|---|
+| When is a coarse observation enough? | `Numeric.trajectory_report_threshold_iff`, `Numeric.synchronized_difference_threshold_iff` |
+| When does experience preserve justified decisions? | `Complexity.sound_addition_preserves_both_verdicts` |
+| What can be absorbed without losing future meaning? | `Complexity.summary_preserves_all_future_outputs`, `Endpoint.group_future_equivalence_iff_same_summary`, `Complexity.finite_named_profile_embedding` |
+| When can evidence terms be omitted? | `Complexity.all_context_envelopes_iff_hitting`, `Observation.sufficient_iff_hits` |
+| What must still be supplied by an authorized decision maker or current context? | `Interface.selected_lawful_and_accepted_optimal`, `Interface.policy_decoder_iff`, `Interface.all_choices_iff_equal_fibres` |
+| When is a lawful finite continuation possible? | `Interface.viable_iff_lawful_plan` |
+| When are optimal costs preserved or equal? | `Economics.finite_horizon_value_preserved`, `Economics.same_capabilities_same_optimum` |
+| What survives review and transfer? | `Responsibility.recovery_and_transfer_do_not_finalize` |
+| When can one projection preserve judgments, choices and costs together? | `Integration.joint_future_choices_and_cost` |
+
+## 4. Relationship to established research and engineering practice
+
+The economic problem is not unique to Beacon × finite closure. Established research demonstrates the value of goal-level specification, state abstraction, adaptive evidence acquisition, change-aware assurance and compositional verification. The relevant question is how those capabilities relate to an assurance framework that also preserves future judgments, legitimate options and scoped responsibilities.
+
+The following five studies are selected for their relevance to **assurance economics**, not as a ranking of research quality or an exhaustive novelty review.
+
+| Research and primary source | Established result or case study | Connection to this research |
+|---|---|---|
+| **Propane** — Beckett et al., [*Don't Mind the Gap: Bridging Network-wide Objectives and Device-level Configurations*](https://doi.org/10.1145/2934872.2934909), ACM SIGCOMM 2016 ([Best Paper Award](https://conferences.sigcomm.org/sigcomm/2016/awards.php)) | Compiles high-level routing objectives into router-level BGP settings with formal policy guarantees; evaluated on data-center and backbone network configurations at the scale of hundreds or thousands of routers. | Goal-derived configuration is an established and consequential engineering direction. Here the question is which assurance-specific observation and setting decisions can be derived while preserving legitimate choices, evidence validity and responsibility. |
+| **MDP model minimization** — Givan, Dean and Greig, [*Equivalence notions and model minimization in Markov decision processes*](https://doi.org/10.1016/S0004-3702(02)00376-4), *Artificial Intelligence* 147 (2003), 163–223 | Stochastic bisimulation provides a basis for reducing MDPs while retaining optimal policies. | This is a mathematical precedent for the cost-preserving quotient. The present work imposes additional assurance-output, event-update and legitimate-choice contracts on the same projection. It does not claim a new general MDP minimization theory. |
+| **Cost-sensitive active learning** — Golovin, Krause and Ray, [*Near-Optimal Bayesian Active Learning with Noisy Observations*](https://papers.nips.cc/paper_files/paper/2010/hash/1e6e0a04d20f50967c64dac2d639a577-Abstract.html), NeurIPS 2010 | Develops adaptive test selection with performance guarantees, including unequal test costs and correlated noise. | Adaptive information acquisition is not a Beacon-specific capability. The present numerical and decision-tree examples show how a declared assurance question defines required distinctions and how observation cost can then be optimized. They do not compete with the paper's general approximation guarantees. |
+| **ACCESS** — Wei et al., [*Assurance Case Centric Engineering of Safety-critical Systems*](https://doi.org/10.1016/j.jss.2024.112034), *Journal of Systems and Software* 213 (2024), 112034 | Automates evaluation and change-impact analysis of model-based assurance cases and integrates formal evidence; includes an autonomous underwater vehicle case study. | Assurance evolution and the reduction of repeated work are established engineering concerns. The present framework specifies information-preservation, cost and pending-duty conditions for economic reuse; it is not a replacement for ACCESS or a larger engineering-tool comparison. |
+| **ScenicProver** — Vin et al., [*A Framework for Compositional Probabilistic Verification of Learning-Enabled Systems*](https://arxiv.org/abs/2511.02164), preprint first posted 2025, [2026 revision record](https://people.eecs.berkeley.edu/~sseshia/pubs/b2hd-vin-arxiv25.html) | Combines contracts, testing, Lean proofs and assumptions. The authors report stronger probabilistic guarantees than monolithic testing at the same computational budget in their case studies. | This supports the research importance of making evidence and verification budgets work together. The present work examines exact finite observation, future-choice and cost preservation, together with separate responsibility invariants. It does not establish superiority over ScenicProver's probabilistic or compositional verification. |
+
+These published works provide meaningful precedents and serious alternatives, not evidence of the performance of this repository. Their case-study results cannot be combined with this repository's synthetic percentages to form a comparative ranking. This is a targeted comparison of research aims and stated results based on primary publication and author records, not a proof-by-proof reduction or independent replication.
+
+For a broader comparison of the underlying numerical and semantic construction, including contract-based design, runtime verification and evidence maintenance, see the related [foundations review](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations/tree/53bb250c5906fdca613ffbdbb512673273d299c7#8-relationship-to-existing-mathematical-theories-and-potential-framework-level-novelty).
+
+## 5. What is established — and what remains to be tested
+
+**Established:** a set of machine-checked conditions, exact finite examples and counterexamples that explain when assurance information can be reduced, technical settings derived, evidence reused, legitimate options preserved and costs optimized. The contribution is the specific connection of these mechanisms to numerical assurance and responsibility, using established mathematical ingredients.
+
+**Comparison discipline:** `Economics.same_capabilities_same_optimum` proves equality of finite optima when each nonempty candidate family can simulate the other's candidates without increasing the declared cost. This prevents an advantage from being attributed to the framework merely because a comparator was denied a useful method.
+
+An independent comparative evaluation should fix the guarantee requirements, admissible worlds, information availability, legitimate choices, permitted changes, responsibility obligations and accounting rules in advance. Independent existing approaches may use their own strongest algorithms, optimizations and combinations, but must not import Beacon-specific proof constructions, implementation or derived answers as their supposedly independent baseline. A separate equal-capability calculation may legitimately demonstrate mathematical equivalence. Null results and unfavorable cost cases are valid outcomes.
+
+**Not established by this release:**
+
+- Universal economic superiority, world-first status, patent novelty or irreducibility to established mathematics.
+- General savings in monetary cost, latency, CPU, human effort or cognitive load. The information and interface results explain when inputs can be derived or omitted, not how easily humans will operate a particular interface.
+- Unconditional evidence reuse, a universal six-state assurance model, or constant-size archives under arbitrary new queries and withdrawals.
+- Global optimality over unknown configurations; the configuration theorem selects an optimum within candidates accepted by a sound checker, which need not be complete.
+- An end-to-end operational proof or industrial benchmark of all three assurance domains. Real-world model validity, evidence authenticity, authority, execution and effect still require independent justification.
+
+Cost assessment in deployment must account for acquisition, proof construction, verification, maintenance, invalidation, revalidation, human decisions, exceptions, handoff and final responsibility processing. A smaller representation, a fixed judgment origin or a stronger bound alone does not guarantee lower total cost.
+
+The larger research experiments and operational benchmarking are separate from this publication. No unverified numerical result from those experiments is presented here as a Lean theorem. The release is an inspectable research contribution, not independent peer review or certification.
+
+## 6. Verification and reproduction
+
+Install Lean through [elan](https://github.com/leanprover/elan), then run from the repository root:
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true AssuranceEconomics.lean
+```
+
+The pinned toolchain is **Lean 4.19.0**. Imports are `Std` and `Lean`, both supplied with the toolchain. There are no external Lake packages or Python dependencies.
+
+The delivered Lean source contains **185 explicit theorem declarations**. Its automatic dependency audit also covers generated declarations. The recorded local run reports:
+
+```text
+AXIOM AUDIT PASSED: 358 theorems; 616 safe project declarations.
+```
+
+The audit covers every theorem and safe definition in the `AssuranceEconomics` namespace, rejecting project logical axiom declarations and transitive dependencies outside `propext`, `Quot.sound` and `Classical.choice`. Finite certificates use ordinary kernel-checked proof terms, not native-evaluation proof shortcuts. The declaration counts are verification metadata, not a metric of novelty or economic impact.
+
+Both commands passed for the delivered source before publication. The CI workflow repeats them with warnings treated as errors on pushes and pull requests, and can be dispatched manually. The badge reports the repository's actual CI status once available; this README does not assert a successful remote run before upload.
+
+### Seven tracked files
+
+| File | Purpose |
+|---|---|
+| [README.md](README.md) | Economic significance, proof results, related research and verification |
+| [research_report.md](research_report.md) | Mathematical specification and proof map (Japanese) |
+| [AssuranceEconomics.lean](AssuranceEconomics.lean) | All definitions, proofs, finite certificates and axiom audit |
+| [lean-toolchain](lean-toolchain) | Pinned Lean version |
+| [lakefile.toml](lakefile.toml) | Build configuration |
+| [lake-manifest.json](lake-manifest.json) | Empty external dependency lock |
+| [.github/workflows/verify.yml](.github/workflows/verify.yml) | CI build and audit |
+
+The research Python implementation is not distributed. The published mathematical examples are reproducible using the Lean source alone.
+
+### Relationship to the two foundations repositories
+
+| Public source (fixed revision) | Research role |
+|---|---|
+| [Beacon × Finite Closure — Mathematical Foundations](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations/tree/53bb250c5906fdca613ffbdbb512673273d299c7) | Finite numerical assurance, evidence semantics and realization |
+| [Responsibility OS — Mathematical Foundations](https://github.com/GhostDriftTheory/responsibility-os-foundations/tree/7c3f08d5abd07ee00b5f48ae2601386923302387) | Judgment, evidence evolution and responsibility continuity |
+| **This repository** | Observation and configuration economics, complexity absorption, choice-preserving and cost-preserving abstraction |
+
+These are the public sources consulted, not imported package dependencies. The two normalized matrices are traced to `ResponsibilityOS.AssuranceEvolution.BeaconCase.operator_representation` in the second source. This release proves its declared models independently; it does not assert a joint build of the two upstream repository versions.
+
+## 7. 日本語での要点
+
+**保証対象が複雑化し、環境が変化し、経験が蓄積しても、保証品質・正当な選択の自由・責任を損なうことなく、保証管理に必要な負担を抑制できる条件を明らかにする。** これが本研究の目的です。
+
+Beacon×有限閉包の基礎数理と責任OSの研究を踏まえ、判断原点の維持、経験による判断能力の蓄積、複雑性吸収、直観親和性、AI・システム・サイバーの三位一体の保証を、経済性の視点から整理しています。特に、将来の判断に必要な区別だけを保持することと、人間が決めるべき目的・価値・選択を残しながら技術的な設定を数学から導出することを重視します。未知を自動承認したり、保証が回復しただけで旧義務を消したりすることはありません。
+
+今回のLeanは、限定した有理力学モデルで誤差1/3でも必要な入力識別ができること、指定した更新・照会条件で6端点状態へ縮約できること、将来の判断・全正当選択肢・有限期間の最適費用を同じ射影で保存する条件を証明しています。さらに、7世界・5観測の宣言モデルで、固定取得の最小費用6に対し適応取得の最小期待費用32/7（23.8%減）を厳密に証明しています。証拠寿命の別モデルでは、三回の審査費用が6から4になります。
+
+Propane、MDP最小化、費用付き能動学習、ACCESS、ScenicProverは、それぞれ目的からの設定導出、縮約、観測最適化、変化への対応、異種証拠の活用に関する重要な先行研究です。本研究は個々の原理を独占的に発見したという主張ではなく、具体的な保証・選択・責任の意味を保持する経済性の条件へ接続する数理構成を提示します。
+
+**「必ず安くなる」ことではなく、どの条件で省けるか、どの区別は省けないか、いつ同じ費用になるかを明示すること**が本研究の価値です。費用数値は仮想価格による限定モデルのもので、実測値ではありません。同じ適応手段を持つ既存方式は同じ最適値を達成でき、独立した強い既存方式に対する総費用優位や人的負担の削減は未立証です。詳細は[研究報告書](research_report.md)と[Lean本体](AssuranceEconomics.lean)を参照してください。
+
+## How to cite
+
+AI Assurance, Inc. (2026). *Beacon × Finite Closure — Mathematical Foundations of Assurance Economics*. GitHub repository. https://github.com/GhostDriftTheory/beacon-finite-closure-economics
+
+---
+
+Copyright © 2026 AI Assurance, Inc. All rights reserved.
+
+No patent license is granted by this publication. No copyright license is granted beyond rights required by applicable law or GitHub's Terms of Service.
