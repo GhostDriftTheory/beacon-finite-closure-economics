@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beacon × 有限閉包 — AIガバナンスを持続可能にする数学</title>
+  <!-- KaTeX for rendering LaTeX formulas in Technical Appendix -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f6f8fa;
+      --bg-navy: #0c2340;
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --navy: #0f2c59;
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
+      --border: #e5e7eb;
+      --border-strong: #cbd5e1;
+      --radius: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background-color: var(--bg-navy);
+      color: #ffffff;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.5rem;
+      border-bottom: 3px solid var(--teal);
+    }
+
+    .top-bar-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* 01. First View (Ultra-concise Executive Hero) */
+    header {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 1.5rem 2.75rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--teal);
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--navy);
+      margin-bottom: 0.95rem;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .hero-sub {
+      font-size: 1.06rem;
+      color: var(--ink-secondary);
+      max-width: 720px;
+      margin-bottom: 1.75rem;
+      line-height: 1.65;
+    }
+
+    /* Keep vs Reduce Contrast Grid */
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .contrast-box {
+      border: 1px solid var(--border-strong);
+      padding: 1.15rem 1.35rem;
+      background: #ffffff;
+    }
+
+    .contrast-box.keep {
+      border-top: 3px solid var(--navy);
+    }
+
+    .contrast-box.reduce {
+      border-top: 3px solid var(--teal);
+    }
+
+    .contrast-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .contrast-box.keep .contrast-label {
+      color: var(--navy);
+    }
+
+    .contrast-box.reduce .contrast-label {
+      color: var(--teal);
+    }
+
+    .contrast-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .c-tag {
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 3px;
+    }
+
+    .contrast-box.keep .c-tag {
+      background: #eff6ff;
+      color: var(--navy);
+    }
+
+    .contrast-box.reduce .c-tag {
+      background: var(--teal-bg);
+      color: var(--teal);
+    }
+
+    .lean-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .lean-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--teal);
+    }
+
+    /* Main Sections */
+    main {
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-bottom: 4rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    h2.action-title {
+      font-size: clamp(1.25rem, 2.8vw, 1.55rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.38;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid var(--navy);
+      margin-bottom: 1.25rem;
+    }
+
+    .section-lead {
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.35rem;
+      max-width: 780px;
+    }
+
+    /* 02. 5 Economic Values (Icon + One-liner) */
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .value-card {
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--navy);
+      padding: 1.15rem 1rem;
+    }
+
+    .value-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--teal);
+      margin-bottom: 0.6rem;
+    }
+
+    .value-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .value-desc {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .micro-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.75rem;
+    }
+
+    /* Exhibit Frame */
+    .exhibit {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .exhibit-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .exhibit-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .exhibit-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .exhibit-note-box {
+      background: var(--bg-alt);
+      border-left: 3px solid var(--navy);
+      padding: 0.85rem 1.05rem;
+      margin-top: 1.1rem;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 05. Risk Cards */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.25rem;
+    }
+
+    .risk-card {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid #991b1b;
+      padding: 1rem 1.15rem;
+    }
+
+    .risk-card h4 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+
+    .risk-card p {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+    }
+
+    /* 06. Explore the Mathematical Foundations */
+    .foundations-band {
+      background-color: var(--bg-navy);
+      color: #ffffff;
+      padding: 3.25rem 1.5rem;
+      margin: 3.5rem 0;
+    }
+
+    .foundations-band .section-eyebrow {
+      color: #5eead4;
+    }
+
+    .foundations-band h2 {
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .foundations-band .band-desc {
+      color: #cbd5e1;
+      max-width: 740px;
+      font-size: 0.94rem;
+      margin-bottom: 1.85rem;
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .repo-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .repo-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: #5eead4;
+    }
+
+    .repo-domain {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #5eead4;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .repo-q {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.48;
+      margin-bottom: 1.15rem;
+    }
+
+    .repo-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .repo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0c2340;
+      background: #ffffff;
+      text-decoration: none;
+      padding: 0.44rem 0.82rem;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .repo-btn:hover {
+      background: #5eead4;
+    }
+
+    .repo-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* 07. Technical Appendix */
+    .appendix {
+      border-top: 2px solid var(--navy);
+      padding-top: 2.25rem;
+    }
+
+    .appendix-intro {
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .appendix-intro h2 {
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+    }
+
+    details {
+      border: 1px solid var(--border-strong);
+      margin-bottom: 0.8rem;
+      background: #ffffff;
+    }
+
+    summary {
+      padding: 0.9rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    details[open] summary {
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .details-content {
+      padding: 1.25rem;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+
+    .details-content p {
+      margin-bottom: 0.85rem;
+    }
+
+    .details-content ul {
+      padding-left: 1.25rem;
+    }
+
+    .details-content li {
+      margin-bottom: 0.45rem;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid var(--navy);
+      border-bottom: 2px solid var(--navy);
+    }
+
+    .spec-table th {
+      background: var(--bg-alt);
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .spec-table td {
+      padding: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.85rem;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      background: #f1f5f9;
+      color: var(--navy);
+      padding: 0.12rem 0.38rem;
+      border-radius: 3px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.95rem 1.1rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin: 0.75rem 0;
+      border-radius: 3px;
+    }
+
+    footer {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border-strong);
+      padding: 2rem 1.5rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <span>AI Assurance, Inc. | Executive Briefing</span>
+      <span>Lean 4.19.0 Verified</span>
+    </div>
+  </div>
+
+  <!-- 01. First View: Catchcopy + Keep/Reduce Contrast -->
+  <header>
+    <div class="container">
+      <span class="kicker">BEACON × FINITE CLOSURE</span>
+      <h1>AIガバナンスを、<br>持続可能にする数学。</h1>
+      <p class="hero-sub">
+        保証の質・正当な選択の自由・責任を維持しながら、管理負担を減らせる条件を数学で明らかにする。
+      </p>
+
+      <div class="contrast-grid">
+        <div class="contrast-box keep">
+          <span class="contrast-label">維持するもの（決して削らない価値）</span>
+          <div class="contrast-tags">
+            <span class="c-tag">保証の質</span>
+            <span class="c-tag">選択の自由</span>
+            <span class="c-tag">責任の継続性</span>
+          </div>
+        </div>
+        <div class="contrast-box reduce">
+          <span class="contrast-label">減らすもの（条件付きで省ける労力）</span>
+          <div class="contrast-tags">
+            <span class="c-tag">不要な観測</span>
+            <span class="c-tag">不要な再検証</span>
+            <span class="c-tag">煩雑な技術設定</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lean-pill">
+        <span class="lean-dot"></span>
+        <span>Lean 4による数理的条件の形式検証・公開済み</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 02. Five Economic Values -->
+    <section>
+      <span class="section-eyebrow">02. Five Economic Values</span>
+      <h2 class="action-title">保証管理を「持続可能な投資」に変える5つの性質</h2>
+
+      <div class="values-grid">
+        <div class="value-card">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <div class="value-title">判断原点の維持</div>
+          <div class="value-desc">変化のたびに土台を作り直さない。</div>
+        </div>
+
+        <div class="value-card">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+          </svg>
+          <div class="value-title">判断能力の蓄積</div>
+          <div class="value-desc">経験を積むほど、判断能力が高まる。</div>
+        </div>
+
+        <div class="value-card">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <div class="value-title">複雑性の吸収</div>
+          <div class="value-desc">必要な区別だけを管理する。</div>
+        </div>
+
+        <div class="value-card">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          <div class="value-title">直観親和性</div>
+          <div class="value-desc">目的から必要な技術設定を導く。</div>
+        </div>
+
+        <div class="value-card">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <div class="value-title">領域横断性</div>
+          <div class="value-desc">異なる保証領域で数理原理を共有する。</div>
+        </div>
+      </div>
+
+      <p class="micro-note">※ 各性質が成立する数理的条件・適用範囲は後段で解説。</p>
+    </section>
+
+    <!-- 03. Core Architecture Diagram -->
+    <section>
+      <span class="section-eyebrow">03. How It Works</span>
+      <h2 class="action-title">「不変の原点」と「有限閉包」が、複雑性を吸収し責任を固定する</h2>
+      <p class="section-lead">
+        「保証のために必要な労力を減らすのであって、果たすべき責任を減らすのではない」――単一の射影によって、将来の判断・正当な選択肢・責任記録を同時に保存する構造です。
+      </p>
+
+      <!-- Exhibit 1: Architecture Flow -->
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <span class="exhibit-label">Exhibit 1 — Architectural Mechanism</span>
+          <div class="exhibit-title">Beacon × 有限閉包による意思決定・責任固定の構造</div>
+        </div>
+        <svg viewBox="0 0 820 255" role="img" aria-label="Beaconと有限閉包の構造図">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2c59"/>
+            </marker>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="15" y="45" width="175" height="150" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="102" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">STEP 1: 現実の運用環境</text>
+          <text x="102" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2c59">複雑な状態・変化</text>
+          <line x1="35" y1="108" x2="170" y2="108" stroke="#cbd5e1"/>
+          <text x="30" y="128" font-size="11" fill="#334155">• 膨大なログと状態遷移</text>
+          <text x="30" y="146" font-size="11" fill="#334155">• 誤差を含む粗い観測</text>
+          <text x="30" y="164" font-size="11" fill="#334155">• ルール改定や担当交代</text>
+
+          <line x1="190" y1="120" x2="232" y2="120" stroke="#0f2c59" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Step 2 -->
+          <rect x="240" y="20" width="320" height="200" rx="4" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <text x="400" y="45" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">STEP 2: 数理的フィルタリングと境界確定</text>
+          <text x="400" y="67" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2c59">Beacon × 有限閉包 エンジン</text>
+
+          <rect x="258" y="82" width="135" height="120" rx="3" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="325" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2c59">判断原点 (Beacon)</text>
+          <text x="268" y="124" font-size="11" fill="#334155">• 目的・価値の固定</text>
+          <text x="268" y="142" font-size="11" fill="#334155">• 義務の発生源を保持</text>
+          <text x="268" y="160" font-size="11" fill="#334155">• 正当な選択肢の集合を</text>
+          <text x="276" y="175" font-size="11" fill="#334155">一切削減しない</text>
+
+          <rect x="407" y="82" width="135" height="120" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="474" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">有限閉包 (Closure)</text>
+          <text x="417" y="124" font-size="11" fill="#334155">• 将来判断に影響する</text>
+          <text x="425" y="139" font-size="11" fill="#334155">区別のみを抽出</text>
+          <text x="417" y="158" font-size="11" fill="#334155">• 保証目的から必要な</text>
+          <text x="425" y="173" font-size="11" fill="#334155">観測仕様を逆算導出</text>
+
+          <line x1="560" y1="120" x2="602" y2="120" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+          <!-- Step 3 -->
+          <rect x="610" y="45" width="195" height="150" rx="4" fill="#0f2c59" stroke="#0f2c59" stroke-width="1.5"/>
+          <text x="707" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">STEP 3: 持続可能な統治</text>
+          <text x="707" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">検証可能な意思決定</text>
+          <line x1="630" y1="108" x2="785" y2="108" stroke="#334155"/>
+          <text x="625" y="128" font-size="11" fill="#e2e8f0">✓ 抑制された観測・管理負担</text>
+          <text x="625" y="146" font-size="11" fill="#e2e8f0">✓ 正当な選択肢の完全保持</text>
+          <text x="625" y="164" font-size="11" fill="#e2e8f0">✓ 完了記録まで責任を固定</text>
+        </svg>
+        <div class="exhibit-note-box">
+          <strong>成立条件の要点：</strong> 整合的な証拠の追加により「適合」だけでなく「不適合を確定する根拠」も知見として蓄積されます。また、必要な区別を有限に保持できる条件下で、管理負荷の増大を抑制します（形式証明：<code>Integration.joint_future_choices_and_cost</code>）。
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Quantitative Impact -->
+    <section>
+      <span class="section-eyebrow">04. Quantitative Mechanics</span>
+      <h2 class="action-title">「どの条件で負担を抑制できるか」を宣言モデル上の厳密値として検証</h2>
+
+      <!-- Exhibit 2: Quantitative Bar Charts -->
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <span class="exhibit-label">Exhibit 2 — Model Benchmarks (Kernel-Checked in Lean 4)</span>
+          <div class="exhibit-title">宣言モデルにおける運用戦略別の期待負担比較（保証品質100%同一条件下）</div>
+        </div>
+        <svg viewBox="0 0 820 245" role="img" aria-label="運用戦略別の期待負担比較チャート">
+          <!-- Left Chart -->
+          <text x="200" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2c59">A. 観測取得戦略の比較（7世界・5観測モデル）</text>
+          <line x1="50" y1="180" x2="360" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <rect x="95" y="52" width="75" height="128" fill="#94a3b8"/>
+          <text x="132" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">6.00</text>
+          <text x="132" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">事前固定取得</text>
+          <text x="132" y="215" text-anchor="middle" font-size="10" fill="#64748b">（全必要項目を一括検査）</text>
+
+          <rect x="235" y="83" width="75" height="97" fill="#0f766e"/>
+          <text x="272" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">4.57 (32/7)</text>
+          <text x="272" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2c59">適応的追加取得</text>
+          <text x="272" y="215" text-anchor="middle" font-size="10" fill="#0f766e">（必要な2/7のケースのみ追加）</text>
+
+          <rect x="165" y="93" width="78" height="24" rx="12" fill="#0f2c59"/>
+          <text x="204" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">-23.8% 削減</text>
+
+          <line x1="410" y1="15" x2="410" y2="230" stroke="#e2e8f0" stroke-width="1.5"/>
+
+          <!-- Right Chart -->
+          <text x="615" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2c59">B. 証拠寿命設計の比較（3期間レビューモデル）</text>
+          <line x1="465" y1="180" x2="775" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <rect x="510" y="52" width="75" height="128" fill="#94a3b8"/>
+          <text x="547" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">6.00</text>
+          <text x="547" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">短期証明の反復</text>
+          <text x="547" y="215" text-anchor="middle" font-size="10" fill="#64748b">（コスト2 × 3回更新）</text>
+
+          <rect x="650" y="95" width="75" height="85" fill="#0f2c59"/>
+          <text x="687" y="87" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2c59">4.00</text>
+          <text x="687" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2c59">長期有効証明の活用</text>
+          <text x="687" y="215" text-anchor="middle" font-size="10" fill="#0f2c59">（初回4・期間中再利用0）</text>
+
+          <rect x="580" y="102" width="78" height="24" rx="12" fill="#0f766e"/>
+          <text x="619" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">-33.3% 削減</text>
+        </svg>
+
+        <div class="exhibit-note-box">
+          <strong>【数値の位置付けに関する重要注記】</strong><br>
+          上記グラフの 23.8% 削減（$6 \to 32/7$）および 33.3% 削減（$6 \to 4$）は、宣言された<strong>仮想モデル・仮想価格上の厳密な数学的導出値</strong>であり、実測の通貨・CPU時間・人時ではありません。また、他方式に対する固有の優位性を主張するものではなく、同一の観測手段・適応能力・寿命条件を備えた他の検証方式でも同じ最適値を達成できます（<code>Economics.same_capabilities_same_optimum</code>）。このほか、誤差 $|e| \le 1/3$ の粗い観測からの一意コード識別や、再利用の損益分岐点（$16 + 3T &lt; 12T \iff T \ge 2$）も形式証明されています。
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Boundary Conditions & Counterexamples -->
+    <section>
+      <span class="section-eyebrow">05. What Must Not Be Omitted</span>
+      <h2 class="action-title">安易な簡略化が招くガバナンス崩壊と「省いてはいけない境界」</h2>
+
+      <!-- Exhibit 3: Counterexamples & Responsibility Invariant -->
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <span class="exhibit-label">Exhibit 3 — Proven Counterexamples &amp; Responsibility Invariants</span>
+          <div class="exhibit-title">図解：なぜ「両端（最小・最大）だけの圧縮」や「数値回復だけの完了扱い」は破綻するのか</div>
+        </div>
+        <svg viewBox="0 0 820 240" role="img" aria-label="端点圧縮の反例と責任台帳の閉包メカニズム図">
+          <!-- Left Side -->
+          <rect x="15" y="12" width="385" height="215" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="207" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">A. 端点（最小・最大）圧縮が崩壊する反例（閾値 0 の判定）</text>
+
+          <rect x="30" y="50" width="165" height="54" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="112" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2c59">状態 A：{ 0, 2 }</text>
+          <text x="112" y="89" text-anchor="middle" font-size="10" fill="#475569">最小=0, 最大=2（端点一致）</text>
+
+          <rect x="215" y="50" width="170" height="54" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="300" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2c59">状態 B：{ 0, 1, 2 }</text>
+          <text x="300" y="89" text-anchor="middle" font-size="10" fill="#475569">最小=0, 最大=2（端点一致）</text>
+
+          <rect x="75" y="116" width="265" height="26" rx="13" fill="#0f2c59"/>
+          <text x="207" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">共通の整合的証拠「c ≤ 1」を追加</text>
+
+          <rect x="30" y="154" width="165" height="58" rx="3" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="112" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">残存：{ 0 }</text>
+          <text x="112" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#0f2c59">閾値 0 → 確定適合 (PASS)</text>
+
+          <rect x="215" y="154" width="170" height="58" rx="3" fill="#fef2f2" stroke="#991b1b" stroke-width="1.5"/>
+          <text x="300" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">残存：{ 0, 1 }</text>
+          <text x="300" y="193" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">閾値 0 → 未確定 (HOLD)</text>
+
+          <!-- Right Side -->
+          <rect x="420" y="12" width="385" height="215" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="612" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2c59">B. 責任台帳の不変条件（数値回復≠義務消滅）</text>
+
+          <rect x="440" y="52" width="345" height="44" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+          <text x="612" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2c59">未完了義務の発生（源 Origin・担当者 Owner を台帳固定）</text>
+          <text x="612" y="88" text-anchor="middle" font-size="10" fill="#64748b">※ 単なる数値PASS回復や担当移管（Transfer）では義務は消えない</text>
+
+          <text x="612" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">▼ 最終確定（Finalized）に必要な4つの独立ゲート ▼</text>
+
+          <rect x="440" y="132" width="80" height="75" rx="3" fill="#0f2c59"/>
+          <text x="480" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1. 数値PASS</text>
+          <text x="480" y="182" text-anchor="middle" font-size="9" fill="#cbd5e1">基準値充足</text>
+
+          <rect x="528" y="132" width="80" height="75" rx="3" fill="#0f2c59"/>
+          <text x="568" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2. 認可</text>
+          <text x="568" y="182" text-anchor="middle" font-size="9" fill="#cbd5e1">正当権限</text>
+
+          <rect x="616" y="132" width="80" height="75" rx="3" fill="#0f2c59"/>
+          <text x="656" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3. 実行記録</text>
+          <text x="656" y="182" text-anchor="middle" font-size="9" fill="#cbd5e1">源・原点一致</text>
+
+          <rect x="704" y="132" width="81" height="75" rx="3" fill="#0f766e"/>
+          <text x="744" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">4. 効果確認</text>
+          <text x="744" y="182" text-anchor="middle" font-size="9" fill="#e2e8f0">義務閉包完了</text>
+        </svg>
+      </div>
+
+      <!-- Design Comparison Matrix (Moved here as directed) -->
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <span class="exhibit-label">Exhibit 4 — Design Positioning</span>
+          <div class="exhibit-title">特定の保証設計が抱える構造的課題と Beacon × 有限閉包の立ち位置</div>
+        </div>
+        <svg viewBox="0 0 800 330" role="img" aria-label="保証設計アプローチの2軸マトリクス図">
+          <rect x="90" y="20" width="670" height="260" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="425" y1="20" x2="425" y2="280" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <line x1="90" y1="150" x2="760" y2="150" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+          <text x="425" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2c59">運用の持続可能性・現場の意思決定スピード（低 → 高）</text>
+          <text x="28" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2c59" transform="rotate(-90, 28, 150)">説明責任・第三者検証の厳密性（低 → 高）</text>
+
+          <rect x="115" y="38" width="285" height="94" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="130" y="62" font-size="13" font-weight="700" fill="#334155">全数再検証型の保証設計</text>
+          <text x="130" y="83" font-size="11" fill="#64748b">• 変化のたびに全項目・全履歴を再検査</text>
+          <text x="130" y="100" font-size="11" fill="#64748b">• 管理コスト・人時が規模に比例して増大</text>
+          <text x="130" y="119" font-size="11" font-weight="700" fill="#b91c1c">→ 運用負荷の過大化リスク</text>
+
+          <rect x="115" y="168" width="285" height="94" rx="4" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="130" y="192" font-size="13" font-weight="700" fill="#64748b">属人的な事後対応型運用</text>
+          <text x="130" y="213" font-size="11" fill="#64748b">• 判断基準や履歴が固定されず事後検証が困難</text>
+          <text x="130" y="230" font-size="11" fill="#64748b">• トラブル発生時の原因特定が遅延</text>
+
+          <rect x="450" y="168" width="285" height="94" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="465" y="192" font-size="13" font-weight="700" fill="#334155">単純ラベル集約型の保証設計</text>
+          <text x="465" y="213" font-size="11" fill="#64748b">• 「合格／不合格」の結果のみ残し過程を破棄</text>
+          <text x="465" y="230" font-size="11" fill="#64748b">• 担当交代や前提変化で旧義務が消失</text>
+          <text x="465" y="249" font-size="11" font-weight="700" fill="#b91c1c">→ いざという時の説明責任の喪失</text>
+
+          <rect x="450" y="34" width="285" height="102" rx="4" fill="#0f2c59" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="465" y="59" font-size="14" font-weight="700" fill="#5eead4">Beacon × 有限閉包 設計</text>
+          <text x="465" y="80" font-size="11" fill="#ffffff">• 判断原点（Beacon）の固定と責任の継続</text>
+          <text x="465" y="97" font-size="11" fill="#ffffff">• 将来判断に不可欠な区別のみを有限閉包</text>
+          <text x="465" y="118" font-size="11" font-weight="700" fill="#5eead4">→ 品質・選択の自由・責任を保ち持続可能</text>
+        </svg>
+      </div>
+
+      <div class="risk-grid">
+        <div class="risk-card">
+          <h4>1. 「今の合格／保留」だけを残す</h4>
+          <p>後から一部の証拠が撤回・追加された際、背後の状態差によって結論が真逆に分かれる場合があります。</p>
+        </div>
+        <div class="risk-card">
+          <h4>2. 「最小と最大」の端点だけで丸める</h4>
+          <p>$\{0,2\}$ と $\{0,1,2\}$ は両端が同じでも、証拠 $c \le 1$ が加わると閾値 $0$ に対し適合と未確定に分岐します。</p>
+        </div>
+        <div class="risk-card">
+          <h4>3. 「1つの共通解」で他の選択肢を消す</h4>
+          <p>部門ごとに許容される行動集合が異なる場合、単一の正解へ集約すると正当な裁量（自由度）が失われます。</p>
+        </div>
+        <div class="risk-card">
+          <h4>4. 方針と履歴を別々に圧縮して合体する</h4>
+          <p>単体で有効な2つの要約でも、同時に組み合わせると互いが依存していた前提情報が欠落します。</p>
+        </div>
+        <div class="risk-card">
+          <h4>5. 数値回復や担当交代で義務を消す</h4>
+          <p>正常値への復帰や移管だけでは未完了義務は消えません。正当な完了領収書による閉包が必要です。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 06. Explore the Mathematical Foundations -->
+  <section class="foundations-band" id="mathematical-foundations">
+    <div class="container">
+      <span class="section-eyebrow">Explore the Mathematical Foundations</span>
+      <h2>この実証研究を支える数理基盤</h2>
+      <p class="band-desc">
+        読者が抱いた疑問に対する厳密な回答先として、すべての定義・定理・形式検証コードをGitHub上に公開しています。
+      </p>
+
+      <div class="repo-grid">
+        <!-- 1 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">Beacon × 有限閉包 — 基礎数理体系</span>
+            <div class="repo-q">有限の観測から保証を生成し、判断と責任を接続する数学的構造とは何か。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-foundations" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Mathematical Foundations
+            </a>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">責任OS — Responsibility OS</span>
+            <div class="repo-q">判断根拠・実行結果・責任を、環境変化や担当交代を越えてどのように維持するのか。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/responsibility-os-foundations" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Responsibility OS Foundations
+            </a>
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/responsibility-os-kernel" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Responsibility OS Kernel
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">保証の経済性 — Assurance Economics</span>
+            <div class="repo-q">保証の質や正当な活動の自由を損なわず、保証管理の負担を抑制できる数理的条件とは何か。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-economics" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Mathematical Foundations of Assurance Economics
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">数理的独自性と独立創出の障壁</span>
+            <div class="repo-q">なぜ既存の数学や個別の保証技術を組み合わせるだけでは、一貫した数理体系の構築が容易ではないのか。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-creation-barriers" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Formal Foundations of Creation Barriers
+            </a>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">既存システムと数理保証の接続</span>
+            <div class="repo-q">既存の認証・セキュリティ・運用基盤を生かしながら、第三者が検証可能なAI保証をどう構成するのか。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/verifiable-ai-assurance-framework" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Formal Foundations of Verifiable AI Assurance
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. Technical Appendix -->
+  <div class="container">
+    <aside class="appendix" id="expert-notes">
+      <div class="appendix-intro">
+        <h2>Technical Appendix: 数理・形式検証・監査担当者向け補足</h2>
+        <p style="font-size: 0.87rem; margin-bottom: 0;">
+          公開単一ソース <code>AssuranceEconomics.lean</code>（Lean 4.19.0 / 外部パッケージ依存なし / 185明示定理・358カーネル検証定理）の厳密仕様と証明境界の要約です。
+        </p>
+      </div>
+
+      <details>
+        <summary>1. 中心定理：単一射影による出力・全選択肢・最適費用の同時保存</summary>
+        <div class="details-content">
+          <p>
+            <code>Integration.joint_future_choices_and_cost</code> は、参照モデルと商モデル間で<strong>同一の情報状態射影 $\phi : S \to Z$</strong> を用いたとき、任意の有限イベント列に対する将来出力・全正当選択肢・有限期間Bellman最適費用がすべて保存されることを証明しています。
+          </p>
+          <ul>
+            <li><strong>入力・更新契約</strong>：<code>CostQuotient.output_eq</code>（現在出力の一致）および <code>Complexity.UpdatesExactly</code>（$\phi(\delta(s,e)) = \bar{\delta}(\phi(s), e)$ の可換性）。</li>
+            <li><strong>選択肢保存契約</strong>：単一の共通許容解（<code>Interface.policy_decoder_iff</code>）ではなく、到達する同一ファイバー上での全許容集合の一致（<code>Interface.all_choices_iff_equal_fibres</code>）。</li>
+            <li><strong>費用・遷移契約</strong>：同一の合法行動リスト、即時費用・終端費用の一致、および各商状態 $z \in Z$ へ流入する遷移確率質量（整数重み和）の一致（<code>Economics.CostQuotient.lumped_mass</code>）。</li>
+            <li><strong>結論</strong>：有理期待費用の厳密分子（分母 $D^H$）について $V_H^*(s) = \bar{V}_H^*(\phi(s))$ が有限期間帰納法により導出され、商モデルの最適行動が元モデルへ持ち上げ可能（<code>Economics.quotient_minimizer_lifts</code>）となります。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>2. 名前空間別の主要定理マップ（AssuranceEconomics）</summary>
+        <div class="details-content">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="width: 18%;">モジュール</th>
+                <th style="width: 32%;">代表的宣言</th>
+                <th style="width: 50%;">形式化された内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Numeric</code></td>
+                <td><code>trajectory_invariant</code><br><code>trajectory_report_threshold_iff</code><br><code>synchronized_trajectory_difference</code></td>
+                <td>行列 $T_j = \frac{1}{9600}\begin{pmatrix}1200+j & -1 \\ -1 & 1200+j\end{pmatrix}$ ($j \in \{0,1\}$)、入力 $k_t \in \{0,1,2\}$ による厳密有理力学系（分母 $9600^n$）。残差上界 $R = 8406/29393$ により、有理誤差 $|e| \le 1/3$ の粗い観測から最新入力 $k_t$ を一意復号でき、二座標無限大ノルム閾値 $q + 1/2$ ($q \in \{0,1\}$) の真偽と同値になることを証明。</td>
+              </tr>
+              <tr>
+                <td><code>Complexity</code></td>
+                <td><code>summary_preserves_all_future_outputs</code><br><code>sound_addition_preserves_both_verdicts</code><br><code>finite_named_profile_embedding</code><br><code>all_context_envelopes_iff_hitting</code></td>
+                <td>1段の更新可換性から任意長イベント列の出力保存を導出。整合的証拠の追加による確立済み適合・反証の単調保存。独立な名付き証拠の撤回応答を復元する符号は全Booleanプロファイルを単射に埋め込む情報下限。有限リストの上下包絡（<code>min?</code>/<code>max?</code>）保存と達成項被覆の同値性。</td>
+              </tr>
+              <tr>
+                <td><code>Endpoint</code></td>
+                <td><code>future_equivalence_iff_same_summary</code><br><code>group_future_equivalence_iff_same_summary</code></td>
+                <td>$\{0,1,2\}$ の非空部分集合（7種）を端点対 $(lo, hi)$ の6状態へ写像。単調写像（10種）による一様更新と2閾値判定（閾値 $0, 1$）に限定した場合の6状態商の完全性・必要性。ただし整合的証拠 $c \le 1$ 追加で閾値 $0$ に対する判定が <code>EstablishedPass</code> と <code>Undetermined</code> に分岐し端点一致が崩壊する反例（<code>equal_endpoints_diverge_after_consistent_evidence</code>）も形式化。</td>
+              </tr>
+              <tr>
+                <td><code>Interface</code></td>
+                <td><code>selected_lawful_and_accepted_optimal</code><br><code>viable_iff_lawful_plan</code><br><code>hold_forever_misses_deadline</code></td>
+                <td>健全検査器が受理した有限候補内での費用最小選択。後退帰納（<code>Viable</code>）と因果的有限戦略木（<code>LawfulPlan</code>）の同値性。未完了状態での <code>HOLD</code> 反復は有限期限ゴールを達成不能であることを証明。</td>
+              </tr>
+              <tr>
+                <td><code>Observation</code></td>
+                <td><code>sufficient_iff_hits</code></td>
+                <td>現在可能世界上で異なる回答を要する全ペア $(x, y)$ を分離する観測集合の必要十分条件。</td>
+              </tr>
+              <tr>
+                <td><code>Economics</code></td>
+                <td><code>finite_horizon_value_preserved</code><br><code>same_capabilities_same_optimum</code><br><code>lifecycle_static_and_dynamic_choices</code></td>
+                <td>整数除算を排した厳密有理期待費用によるBellman最適性保存。双方向に費用非増加模倣可能な候補集合間の最適値一致。2状態寿命モデル（3期間で短期合計6 vs 長期4）および再利用損益分岐（$16 + 3T &lt; 12T \iff T \ge 2$）。</td>
+              </tr>
+              <tr>
+                <td><code>ObservationExample</code></td>
+                <td><code>world_cost_sum_lower_bound</code><br><code>optimalTree_cost</code><br><code>every_sufficient_static_selection_costs_six</code></td>
+                <td>7世界 $(b,a,c) \in \{0,1\}^3, b+a+c \le 2$、5観測（価格 2,2,2,3,6）のモデル。128マスクのポテンシャル証明書と木構造帰納により、全正当決定木の期待費用下界 $32/7$ と静的選択の下界 $6$ をカーネル検証。</td>
+              </tr>
+              <tr>
+                <td><code>Responsibility</code></td>
+                <td><code>closure_removes_exact_source</code><br><code>recovery_and_transfer_do_not_finalize</code><br><code>finalized_has_independent_gates</code></td>
+                <td>判断原点（<code>Anchor</code>）と義務源原点（<code>Origin</code>）の型分離。数値PASS回復（<code>review</code>）や担当移管（<code>transfer</code>）だけでは未終結義務は消えず、源・原点・担当者・履行記録が一致する正当領収書（<code>closeCertified</code>）および4つの独立ゲート（数値PASS・認可・実行・効果確認）が必要。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary>3. 証明の境界と非主張事項（Scope &amp; Non-Claims）</summary>
+        <div class="details-content">
+          <ul>
+            <li><strong>定量的比較の前提</strong>：$32/7$ 対 $6$ や $4$ 対 $6$ の数値は、宣言された仮想価格・単一レビューまたは限定寿命モデル上の厳密値であり、実測の通貨・CPU時間・人時ではありません。また <code>same_capabilities_same_optimum</code> が示す通り、同一の適応能力と価格条件を持つ他方式も同一の最適値を達成します。</li>
+            <li><strong>未形式化領域</strong>：研究用Python実装に含まれていた大規模確率置換・撤回統合表の完全移植、任意個数の個別対象直積から群最大値・台帳へ至る一般最小状態数定理、実数解析全般・無限期間制御は本リリースの範囲外です。</li>
+            <li><strong>外部供給すべき前提</strong>：現実のセンサー校正・価格、法的権限の正当性、暗号学的真正性、実行・効果確認の事実性は、モデルの外部述語を満たす証拠として運用側が供給する必要があります。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>4. 検証環境と自動公理監査（Reproducibility）</summary>
+        <div class="details-content">
+          <p>
+            ツールチェインは <code>leanprover/lean4:v4.19.0</code> に固定され、依存は標準の <code>Std</code> と <code>Lean</code> のみです。ファイル末尾のメタプログラムにより、<code>AssuranceEconomics</code> 名前空間内の全宣言が標準公理（<code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code>）のみに依存し、独自公理や <code>sorry</code>、ネイティブ評価ショートカットを含まないことが自動検証されます。
+          </p>
+          <pre><code>lake --wfail build
+lake env lean -DwarningAsError=true AssuranceEconomics.lean
+# AXIOM AUDIT PASSED: 358 theorems; 616 safe project declarations.</code></pre>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© 2026 株式会社AIアシュアランス (AI Assurance, Inc.) — All rights reserved.</span>
+      <span>Beacon × Finite Closure Research Program</span>
+    </div>
+  </footer>
+
+</body>
+</html>
