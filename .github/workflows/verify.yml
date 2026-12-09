@@ -36,7 +36,7 @@ jobs:
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.19.0'
           lean --version
           lake --version
-          test "$(git ls-files | wc -l)" -eq 7
+          test "$(git ls-files | wc -l)" -eq 8
       - name: Build all proofs with warnings as errors
         shell: bash
         run: |
