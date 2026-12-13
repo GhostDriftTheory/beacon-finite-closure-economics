@@ -16,9 +16,9 @@ The central question is:
 
 The objective is not to make every decision automatically, to guarantee every possible AI behavior, or to minimize cost by weakening a requirement. It is to make responsible operation economically sustainable under explicitly declared conditions.
 
-**One Lean source · 185 explicit theorem declarations · 7 tracked files · no external Lake packages or Python dependency.**
+**One Lean source · 185 explicit theorem declarations · 8 tracked files · no external Lake packages or Python dependency.**
 
-[Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction)
+[Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction) · [CoffeeBench economic break-even analysis](#51-coffeebench-empirical-conditions-for-economic-advantage)
 
 ## 1. Five economic principles
 
@@ -179,6 +179,93 @@ Cost assessment in deployment must account for acquisition, proof construction, 
 
 The larger research experiments and operational benchmarking are separate from this publication. No unverified numerical result from those experiments is presented here as a Lean theorem. The release is an inspectable research contribution, not independent peer review or certification.
 
+### 5.1. CoffeeBench: empirical conditions for economic advantage
+
+The formal results above identify conditions under which assurance-preserving reuse and abstraction can reduce work without weakening the declared requirements. The separate [CoffeeBench Assurance study](https://github.com/GhostDriftTheory/coffeebench-assurance/blob/0e9a4d605bfb3ceaff31fabb581c8ad34a305c5a/REPORT.md) provides observed resource use under a shared task and grading contract. This supplementary analysis connects these two levels to a third: **the conditions under which enterprise adoption can have a lower total cost**. It is a conditional cost calculation, not an additional experiment or Lean theorem.
+
+#### Observed comparison
+
+The amended timed implementation study, finalized on 8 December 2026, compares C (neutral specification; conventional techniques permitted) with D (additionally given five frozen asset exports and source materials). Both passed all six stages per condition under the specified grading contract (12/12 stages and 372 independently replayed actual executions in total). This establishes matching pass outcomes on the tested requirements, not equivalence for every possible deployment.
+
+| Resource, summed over the two paired histories | C | D | D − C |
+|---|---:|---:|---:|
+| Noncached input tokens | 221,141 | 250,165 | +29,024 |
+| Cached input tokens | 8,518,272 | 7,526,016 | −992,256 |
+| Output tokens | 92,906 | 88,356 | −4,550 |
+| Total tokens | 8,832,319 | 7,864,537 | −967,782 |
+
+D used **10.957280% fewer total tokens** and **3.786758% less aggregate observed AI implementation time** (2,428.813433 s versus 2,336.840140 s). D was 10.011390% slower in history A and 14.824322% faster in history B. These are descriptive observations from two paired histories and one seed, not human labor measurements or independent economic observations for each of the 372 executions.
+
+#### API usage cost: exact break-even condition
+
+Let $p_u,p_c,p_o$ be common nonnegative linear prices per million noncached input, cached input and output tokens, respectively. Cached tokens are already included in total input; reasoning output is already included in total output. Neither is counted twice. Assuming these recorded categories are billed once at the stated rates, the C-minus-D usage cost for the observed aggregate is
+
+$
+s=\frac{992256p_c+4550p_o-29024p_u}{10^6}.
+$
+
+Thus D has strictly lower usage cost if and only if $992256p_c+4550p_o>29024p_u$; equality is break-even. For $p_u>0$, let $r=p_c/p_u$ and $q=p_o/p_u$. The equivalent condition is
+
+$
+r>\frac{29024-4550q}{992256}.
+$
+
+| Output/input price ratio $q$ | Cached/input ratio $r$ required for strictly lower D cost |
+|---:|---:|
+| 1 | > 2.4665% (approximately) |
+| 2 | > 2.0079% |
+| 4 | > 1.0908% |
+| 5 | > 0.6323% |
+| 6 | > 0.1737% |
+| 8 | Any nonnegative ratio, including zero |
+
+For example, a hypothetical $r=0.10$, $q=4$ gives a **6.1195% reduction in usage cost**, whereas $r=0.01$, $q=4$ gives a **0.1330% increase**. Equal prices for all tokens give the observed 10.957280% reduction. These are recalculations of the recorded usage, not provider quotes or actual invoices. Flat-rate contracts, minimum commitments, tiered pricing, cache writes, and separately billed tools may require a different billing model.
+
+#### Enterprise adoption: total cost and sensitivity
+
+For a prospective decision at the same required assurance quality, define the incremental quantities relative to C:
+
+- $F$: additional one-time adoption cost of D, including preparation, integration and training as applicable;
+- $M$: additional annual fixed maintenance/support/licensing cost; $T$: evaluation horizon in years;
+- $n$: positive number of comparable aggregate work units (one unit is the combined scale of the two observed histories, not one transaction, inference or test case);
+- $s$: usage saving per unit under the assumed billing and workload model;
+- $h$: net human hours saved per unit (negative if D requires more); $w>0$: fully loaded hourly labor cost;
+- $k$: other net incremental variable cost per unit, including any extra computing, evidence storage, revalidation or variable licensing cost not already counted.
+
+With constant unit economics and undiscounted costs, the total C-minus-D saving is
+
+$
+\Delta=n(s+wh-k)-F-TM.
+$
+
+The exact break-even condition is $\Delta=0$; D is strictly preferable on cost alone if and only if $\Delta>0$. Equivalently,
+
+$
+h>\frac{(F+TM)/n+k-s}{w}.
+$
+
+When $F+TM\ge0$ and $s+wh-k>0$, the smallest positive integer volume for strictly lower D cost is $\lfloor(F+TM)/(s+wh-k)\rfloor+1$. If the unit saving is nonpositive, a nonnegative fixed increment cannot be recovered by increasing volume alone. The model can be extended to different unit workloads, discounting or changing costs; repeated use of the observed aggregate here is a sensitivity assumption, not a measured scaling law.
+
+For illustration only, set $p_u=300$ JPY per million tokens, $r=0.10$, $q=4$, $w=5,000$ JPY/hour, $T=1$ and $k=0$. The observed aggregate would cost 433.37766 JPY for C and 406.85718 JPY for D, giving $s=26.52048$ JPY.
+
+| Assumed comparable units $n$ | Break-even human minutes saved per unit: $F=30,000$, $M=20,000$ JPY/year | $F=100,000$, $M=100,000$ JPY/year |
+|---:|---:|---:|
+| 10 | 59.68 | 239.68 |
+| 100 | 5.68 | 23.68 |
+| 1,000 | 0.28 | 2.08 |
+
+D must save more than the unrounded threshold. In the same scenario with 50,000 JPY additional fixed cost, the minimum volumes are 1,886 units with no human time saving, 456 with one minute saved per unit, and 113 with five minutes saved per unit. These assumed values illustrate why even small human-work differences may matter more than token savings; they do not establish that such savings occur. Include all relevant incremental costs within the chosen decision boundary without double counting. Historical sunk costs may be excluded from a prospective adoption decision, but not silently omitted from a retrospective research-cost comparison.
+
+#### Evidence boundaries and reproducibility
+
+- **Observed:** matching test pass outcomes and the resource differences above. Only fragments of the frozen assets were observed in direct execution; unchanged Goal or full assurance-kernel reuse and causal attribution were not established.
+- **Derived:** the usage-price boundary and total-cost inequalities, under their stated assumptions. The integer token counts and formulae permit independent arithmetic reproduction.
+- **Unmeasured:** actual monetary cost, human effort, common preparation/support, licensing and long-term maintenance, and population-level or framework-specific causal superiority. Supplementary reuse tests gave the strong conventional comparator the same recomputation counts as D; some D CPU and evidence-storage observations were worse. These costs must not be excluded from deployment accounting. The earlier invalid-specification trial is not included in this valid paired comparison; its incurred effort remains preserved in the source archive.
+
+The formal results, empirical comparison and conditional economic analysis are complementary, not interchangeable. The primary study's conclusion, **TOTAL_MONETARY_COST_UNDETERMINED**, is unchanged. No new model runs, formal proofs, or changes to the original evidence were made for this supplementary calculation.
+
+Sources (fixed public revision, 8 December finalized record): [RESULT.json](https://github.com/GhostDriftTheory/coffeebench-assurance/blob/0e9a4d605bfb3ceaff31fabb581c8ad34a305c5a/RESULT.json) (study.resource_totals and paired_observations) · [REPORT.md](https://github.com/GhostDriftTheory/coffeebench-assurance/blob/0e9a4d605bfb3ceaff31fabb581c8ad34a305c5a/REPORT.md) (Timed implementation study; Supplementary executable evidence).
+
 ## 6. Verification and reproduction
 
 Install Lean through [elan](https://github.com/leanprover/elan), then run from the repository root:
@@ -200,12 +287,13 @@ The audit covers every theorem and safe definition in the `AssuranceEconomics` n
 
 Both commands passed for the delivered source before publication. The CI workflow repeats them with warnings treated as errors on pushes and pull requests, and can be dispatched manually. The badge reports the repository's actual CI status once available; this README does not assert a successful remote run before upload.
 
-### Seven tracked files
+### Eight tracked files
 
 | File | Purpose |
 |---|---|
 | [README.md](README.md) | Economic significance, proof results, related research and verification |
 | [research_report.md](research_report.md) | Mathematical specification and proof map (Japanese) |
+| [index.html](index.html) | Reader-facing mathematical overview (Japanese) |
 | [AssuranceEconomics.lean](AssuranceEconomics.lean) | All definitions, proofs, finite certificates and axiom audit |
 | [lean-toolchain](lean-toolchain) | Pinned Lean version |
 | [lakefile.toml](lakefile.toml) | Build configuration |
@@ -234,7 +322,9 @@ Beacon×有限閉包の基礎数理と責任OSの研究を踏まえ、判断原�
 
 Propane、MDP最小化、費用付き能動学習、ACCESS、ScenicProverは、それぞれ目的からの設定導出、縮約、観測最適化、変化への対応、異種証拠の活用に関する重要な先行研究です。本研究は個々の原理を独占的に発見したという主張ではなく、具体的な保証・選択・責任の意味を保持する経済性の条件へ接続する数理構成を提示します。
 
-**「必ず安くなる」ことではなく、どの条件で省けるか、どの区別は省けないか、いつ同じ費用になるかを明示すること**が本研究の価値です。費用数値は仮想価格による限定モデルのもので、実測値ではありません。同じ適応手段を持つ既存方式は同じ最適値を達成でき、独立した強い既存方式に対する総費用優位や人的負担の削減は未立証です。詳細は[研究報告書](research_report.md)と[Lean本体](AssuranceEconomics.lean)を参照してください。
+**「必ず安くなる」ことではなく、どの条件で省けるか、どの区別は省けないか、いつ同じ費用になるかを明示すること**が本研究の価値です。Leanの費用数値は仮想価格による限定モデルのもので、実測値ではありません。同じ適応手段を持つ既存方式は同じ最適値を達成でき、独立した強い既存方式に対する総費用優位や人的負担の削減は未立証です。詳細は[研究報告書](research_report.md)と[Lean本体](AssuranceEconomics.lean)を参照してください。
+
+さらに、[CoffeeBenchの補足分析（第5.1節）](#51-coffeebench-empirical-conditions-for-economic-advantage)では、双方が所定の品質基準を満たした比較実験でDの総トークン数が10.957%少なかった実測値を起点に、API料金・導入費・保守費・人的工数を含む経済的優位の成立条件を導出しています。例えば、出力単価が通常入力単価の4倍なら、キャッシュ入力単価が通常入力単価の約1.091%を超える料金体系では、観測された利用量に対するDのAPI費用が低くなります。実際の総費用や人的負荷の削減は未測定であり、Beacon×有限閉包固有の優位を示すものではありません。数理的根拠、比較実験、企業採用の損益分岐条件を接続する補足分析です。
 
 ## How to cite
 
