@@ -16,7 +16,7 @@ The central question is:
 
 The objective is not to make every decision automatically, to guarantee every possible AI behavior, or to minimize cost by weakening a requirement. It is to make responsible operation economically sustainable under explicitly declared conditions.
 
-**One Lean source · 185 explicit theorem declarations · 8 tracked files · no external Lake packages or Python dependency.**
+**One Lean source · 208 explicit theorem declarations · 8 tracked files · no external Lake packages or Python dependency.**
 
 [Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction) · [CoffeeBench economic break-even analysis](#51-coffeebench-empirical-conditions-for-economic-advantage)
 
@@ -141,6 +141,26 @@ All declarations below are in the `AssuranceEconomics` namespace. The complete m
 | What survives review and transfer? | `Responsibility.recovery_and_transfer_do_not_finalize` |
 | When can one projection preserve judgments, choices and costs together? | `Integration.joint_future_choices_and_cost` |
 
+### 3.1. Assurance asset lifecycle: construction, portability and persistence
+
+The new `AssetLifecycle` section makes these three economic hypotheses testable under one explicit qualification contract. It distinguishes the **intrinsic proof**, its **current applicability**, and the external evidence and authority gates.
+
+| Question | Kernel-checked conclusion |
+|---|---|
+| Can an existing proof support another domain? | `transport_all_candidates` proves equality of all four verdict meanings for every candidate when the declared possible-world image is exact and the corresponding predicates agree; `compose_port` composes such maps. |
+| What exactly can survive a change? | `current_asset_sound` checks universal envelopes, current nonemptiness and the two HOLD witnesses; `narrowing_keeps_old_asset_meaning` reuses the same intrinsic proof under a checked narrowing guard. Losing a witness, widening the worlds or changing the goal does not automatically preserve the verdict. |
+| Does reuse deliver the same assurance? | `correct_verdict_has_asset` proves semantic existence, not efficient discovery. `stage_agrees_with_qualified_direct` proves equality to any independently qualified direct verdict. `stage_eligibility_exact` keeps current evidence and authority separate. |
+| Can reuse erase responsibility? | `trace_preserves_duty_anchor_origin`, `new_duty_survives_suffix` and `trace_pending_blocks_finalization` preserve source-indexed duties and anchors in any finite review/transfer trace without a certified closure. |
+| When is reuse cheaper? | `trace_strict_savings_with_both_setups` charges checking, repair and verification even on failed or unverified attempts followed by full rebuilding. |
+
+The cost identity sums the charged work of certified direct, reused and fallback plans over the actual stage list. If `S_D,S_C` are assigned fixed costs, `B` is the sum of baseline direct costs avoided by successful reuse, and `E` is all added check, repair and verification work (including failed attempts), then the reused plan is strictly cheaper **iff**
+
+$$
+S_D+E<S_C+B.
+$$
+
+`qualified_lifecycle` connects the current per-stage proof, exact world correspondence, equality with any qualified direct verdict, external permission gates, no-closure duty trace and this charged-cost boundary. These are conditional theorems for declared tasks; the plan constructors do not prove that a tagged reused asset was historically available or actually invoked. Such provenance, failed and incomplete tasks, actual effort and prices require separate observation. No general real-world economic or product advantage follows.
+
 ## 4. Relationship to established research and engineering practice
 
 The economic problem is not unique to Beacon × finite closure. Established research demonstrates the value of goal-level specification, state abstraction, adaptive evidence acquisition, change-aware assurance and compositional verification. The relevant question is how those capabilities relate to an assurance framework that also preserves future judgments, legitimate options and scoped responsibilities.
@@ -177,7 +197,7 @@ An independent comparative evaluation should fix the guarantee requirements, adm
 
 Cost assessment in deployment must account for acquisition, proof construction, verification, maintenance, invalidation, revalidation, human decisions, exceptions, handoff and final responsibility processing. A smaller representation, a fixed judgment origin or a stronger bound alone does not guarantee lower total cost.
 
-The larger research experiments and operational benchmarking are separate from this publication. No unverified numerical result from those experiments is presented here as a Lean theorem. The release is an inspectable research contribution, not independent peer review or certification.
+The larger research experiments and operational benchmarking are separate from the Lean proof package; see the companion evidence in §5.2. No unverified numerical result from those experiments is presented here as a Lean theorem. The release is an inspectable research contribution, not independent peer review or certification.
 
 ### 5.1. CoffeeBench: empirical conditions for economic advantage
 
@@ -268,6 +288,17 @@ The formal results, empirical comparison and conditional economic analysis are c
 
 Sources (fixed public revision, 8 December finalized record): [RESULT.json](https://github.com/GhostDriftTheory/coffeebench-assurance/blob/0e9a4d605bfb3ceaff31fabb581c8ad34a305c5a/RESULT.json) (study.resource_totals and paired_observations) · [REPORT.md](https://github.com/GhostDriftTheory/coffeebench-assurance/blob/0e9a4d605bfb3ceaff31fabb581c8ad34a305c5a/REPORT.md) (Timed implementation study; Supplementary executable evidence).
 
+### 5.2. Companion Gray-Zone lifecycle comparison (separate executable evidence)
+
+The December 17 synthetic studies compare exact mathematical outputs against strong general LP, cached proof, basis-repair and same-formula controls, not a weakened rules-only baseline. The companion research archive is **`Assurance_Asset_Lifecycle_Evidence_20261217.zip`**, for release tag **`assurance-asset-lifecycle-2026-12-17`** (see [Releases](https://github.com/GhostDriftTheory/beacon-finite-closure-economics/releases)). Its Python dependencies are optional and are not needed for the Lean build.
+
+- 4,104 support-boundary requests on nine declared histories: 10,260 threshold decisions and 28,809 direct queries to an independent SMT checker, with no mismatches.
+- Original run, median seconds: cached LP 5.380, LP with basis repair 5.998, specialized formula plus LP/repair 2.602, same-formula control 2.589. An independent rerun gave 6.408, 6.198, 2.930, 2.908 respectively. Repair can reduce search count yet raise elapsed time; that observed slowdown reversed in the rerun. Equal mathematical capabilities removed any observed specialized-method advantage in this comparison.
+- 800 source-specification audit/logistics checks and 360 inverse-budget cases agreed with exact independent SMT predicates. A separate 540-case logistics test (including 90 no-ops) reduced predecessor computations from 75,600 to 9,758 without changing modeled outputs; change detection still inspected 75,600 period inputs. For the 450 actual changes alone, the corresponding counts are 63,000 to 9,758, with 63,000 input comparisons.
+- A connected modeled lifecycle regression performed 528 state checks and 1,584 direct target-coordinate SAT queries with no mismatches; it included 144 review-preserving recovery paths, 96 invalid receipts and 12 simultaneous-review isolation checks.
+
+These are synthetic implementation and numerical regression results, not human work measurements, not independent AWS product execution and not proof that one framework has exclusive mathematical capabilities. The prior CoffeeBench evidence is preserved unchanged. Reproduction, dependency versions, raw observations, adverse cases and the proposed independent work-study protocol are in the companion archive. All research numbers are separate from the Lean theorem audit.
+
 ## 6. Verification and reproduction
 
 Install Lean through [elan](https://github.com/leanprover/elan), then run from the repository root:
@@ -279,10 +310,10 @@ lake env lean -DwarningAsError=true AssuranceEconomics.lean
 
 The pinned toolchain is **Lean 4.19.0**. Imports are `Std` and `Lean`, both supplied with the toolchain. There are no external Lake packages or Python dependencies.
 
-The delivered Lean source contains **185 explicit theorem declarations**. Its automatic dependency audit also covers generated declarations. The recorded local run reports:
+The delivered Lean source contains **208 explicit theorem declarations**. Its automatic dependency audit also covers generated declarations. The recorded local run reports:
 
 ```text
-AXIOM AUDIT PASSED: 358 theorems; 616 safe project declarations.
+AXIOM AUDIT PASSED: 445 theorems; 797 safe project declarations.
 ```
 
 The audit covers every theorem and safe definition in the `AssuranceEconomics` namespace, rejecting project logical axiom declarations and transitive dependencies outside `propext`, `Quot.sound` and `Classical.choice`. Finite certificates use ordinary kernel-checked proof terms, not native-evaluation proof shortcuts. The declaration counts are verification metadata, not a metric of novelty or economic impact.
@@ -302,7 +333,7 @@ Both commands passed for the delivered source before publication. The CI workflo
 | [lake-manifest.json](lake-manifest.json) | Empty external dependency lock |
 | [.github/workflows/verify.yml](.github/workflows/verify.yml) | CI build and audit |
 
-The research Python implementation is not distributed. The published mathematical examples are reproducible using the Lean source alone.
+The formal package remains eight tracked files. The companion lifecycle studies are distributed separately as release evidence, not imported by the proof package. The earlier private Python implementation remains outside the formal distribution. All mathematical examples in this Lean package are reproducible using the Lean source alone.
 
 ### Relationship to the two foundations repositories
 

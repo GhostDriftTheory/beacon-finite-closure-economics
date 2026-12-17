@@ -1020,7 +1020,7 @@
       <div class="appendix-intro">
         <h2>Technical Appendix: 数理・形式検証・監査担当者向け補足</h2>
         <p style="font-size: 0.87rem; margin-bottom: 0;">
-          公開単一ソース <code>AssuranceEconomics.lean</code>（Lean 4.19.0 / 外部パッケージ依存なし / 185明示定理・358カーネル検証定理）の厳密仕様と証明境界の要約です。
+          公開単一ソース <code>AssuranceEconomics.lean</code>（Lean 4.19.0 / 外部パッケージ依存なし / 208明示定理・445カーネル検証定理）の厳密仕様と証明境界の要約です。
         </p>
       </div>
 
@@ -1087,6 +1087,11 @@
                 <td>7世界 $(b,a,c) \in \{0,1\}^3, b+a+c \le 2$、5観測（価格 2,2,2,3,6）のモデル。128マスクのポテンシャル証明書と木構造帰納により、全正当決定木の期待費用下界 $32/7$ と静的選択の下界 $6$ をカーネル検証。</td>
               </tr>
               <tr>
+                <td><code>AssetLifecycle</code></td>
+                <td><code>transport_all_candidates</code><br><code>narrowing_keeps_old_asset_meaning</code><br><code>qualified_lifecycle</code></td>
+                <td>正確な可能世界の像と述語対応による四値判定の移植、既存証明の現時点での適用確認、証拠・認可の独立ゲート、レビュー・移管中の旧義務保持を接続。再利用の追加費用（失敗試行を含む）と固定費が省ける直接構築費を下回ることが節約の条件。人間工数の削減や製品優位の実証ではない。</td>
+              </tr>
+              <tr>
                 <td><code>Responsibility</code></td>
                 <td><code>closure_removes_exact_source</code><br><code>recovery_and_transfer_do_not_finalize</code><br><code>finalized_has_independent_gates</code></td>
                 <td>判断原点（<code>Anchor</code>）と義務源原点（<code>Origin</code>）の型分離。数値PASS回復（<code>review</code>）や担当移管（<code>transfer</code>）だけでは未終結義務は消えず、源・原点・担当者・履行記録が一致する正当領収書（<code>closeCertified</code>）および4つの独立ゲート（数値PASS・認可・実行・効果確認）が必要。</td>
@@ -1115,7 +1120,7 @@
           </p>
           <pre><code>lake --wfail build
 lake env lean -DwarningAsError=true AssuranceEconomics.lean
-# AXIOM AUDIT PASSED: 358 theorems; 616 safe project declarations.</code></pre>
+# AXIOM AUDIT PASSED: 445 theorems; 797 safe project declarations.</code></pre>
         </div>
       </details>
     </aside>

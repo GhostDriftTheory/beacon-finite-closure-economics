@@ -2582,6 +2582,442 @@ theorem source_indexed_duties_preserved
 
 end AssuranceEconomics.Integration
 
+-- ============================================================================
+-- Assurance asset lifecycle: transport, current validation and charged reuse
+-- ============================================================================
+
+namespace AssuranceEconomics.AssetLifecycle
+
+/-! A proof asset is not an authorization or a receipt closing a responsibility.
+A proof over an envelope can survive a narrowing even when the numerical
+certificate must be instantiated again; a HOLD needs two current witnesses.
+This section formalizes a common, explicit four-verdict contract, not a
+universal claim of cost reduction. The costs are assigned natural-number units.
+-/
+
+inductive Verdict where
+  | pass | fail | hold | inconsistent
+  deriving DecidableEq
+
+def Meaning {W : Type} (possible goal : W → Prop) : Verdict → Prop
+  | .pass => Complexity.EstablishedPass possible goal
+  | .fail => Complexity.EstablishedFail possible goal
+  | .hold => Complexity.Undetermined possible goal
+  | .inconsistent => ¬ Complexity.Consistent possible
+
+/-- The four meanings are pairwise disjoint. This lets a certified result be
+compared with any independent certified direct result, rather than merely
+asserting its soundness in isolation. -/
+theorem meaning_unique {W : Type} {possible goal : W → Prop} {a b : Verdict}
+    (ha : Meaning possible goal a) (hb : Meaning possible goal b) : a = b := by
+  have passHold : Complexity.EstablishedPass possible goal →
+      Complexity.Undetermined possible goal → False := by
+    intro hp hh
+    obtain ⟨w, hw, hf⟩ := hh.2
+    exact hf (hp.2 w hw)
+  have failHold : Complexity.EstablishedFail possible goal →
+      Complexity.Undetermined possible goal → False := by
+    intro hf hh
+    obtain ⟨w, hw, hp⟩ := hh.1
+    exact hf.2 w hw hp
+  have holdConsistent : Complexity.Undetermined possible goal →
+      Complexity.Consistent possible := by
+    rintro ⟨⟨w, hw, _⟩, _⟩
+    exact ⟨w, hw⟩
+  cases a <;> cases b <;> try rfl
+  all_goals
+    exfalso
+    simp only [Meaning] at ha hb
+    first
+    | exact Complexity.pass_and_fail_impossible ha hb
+    | exact Complexity.pass_and_fail_impossible hb ha
+    | exact passHold ha hb
+    | exact passHold hb ha
+    | exact failHold ha hb
+    | exact failHold hb ha
+    | exact ha hb.1
+    | exact hb ha.1
+    | exact ha (holdConsistent hb)
+    | exact hb (holdConsistent ha)
+
+/-- Exact world-image and predicate compatibility. A mere implication or a
+common numerical upper bound is not enough to assert equal permission menus. -/
+structure ExactPort {W V : Type} (source target : W → Prop)
+    (dest destGoal : V → Prop) (map : W → V) : Prop where
+  forward : ∀ w, source w → dest (map w)
+  cover : ∀ v, dest v → ∃ w, source w ∧ map w = v
+  agrees : ∀ w, source w → (target w ↔ destGoal (map w))
+
+theorem transport_meaning {W V : Type}
+    {source target : W → Prop} {dest destGoal : V → Prop} {map : W → V}
+    (h : ExactPort source target dest destGoal map) (r : Verdict) :
+    Meaning source target r ↔ Meaning dest destGoal r := by
+  have hc : Complexity.Consistent source ↔ Complexity.Consistent dest := by
+    constructor
+    · rintro ⟨w, hw⟩
+      exact ⟨map w, h.forward w hw⟩
+    · rintro ⟨v, hv⟩
+      obtain ⟨w, hw, _⟩ := h.cover v hv
+      exact ⟨w, hw⟩
+  have hp : (∀ w, source w → target w) ↔ (∀ v, dest v → destGoal v) := by
+    constructor
+    · intro hs v hv
+      obtain ⟨w, hw, rfl⟩ := h.cover v hv
+      exact (h.agrees w hw).mp (hs w hw)
+    · intro hs w hw
+      exact (h.agrees w hw).mpr (hs (map w) (h.forward w hw))
+  have hf : (∀ w, source w → ¬ target w) ↔ (∀ v, dest v → ¬ destGoal v) := by
+    constructor
+    · intro hs v hv
+      obtain ⟨w, hw, rfl⟩ := h.cover v hv
+      exact fun hg => hs w hw ((h.agrees w hw).mpr hg)
+    · intro hs w hw hg
+      exact hs (map w) (h.forward w hw) ((h.agrees w hw).mp hg)
+  have heP : (∃ w, source w ∧ target w) ↔ (∃ v, dest v ∧ destGoal v) := by
+    constructor
+    · rintro ⟨w, hw, hg⟩
+      exact ⟨map w, h.forward w hw, (h.agrees w hw).mp hg⟩
+    · rintro ⟨v, hv, hg⟩
+      obtain ⟨w, hw, rfl⟩ := h.cover v hv
+      exact ⟨w, hw, (h.agrees w hw).mpr hg⟩
+  have heF : (∃ w, source w ∧ ¬ target w) ↔ (∃ v, dest v ∧ ¬ destGoal v) := by
+    constructor
+    · rintro ⟨w, hw, hg⟩
+      exact ⟨map w, h.forward w hw, fun ht => hg ((h.agrees w hw).mpr ht)⟩
+    · rintro ⟨v, hv, hg⟩
+      obtain ⟨w, hw, rfl⟩ := h.cover v hv
+      exact ⟨w, hw, fun ht => hg ((h.agrees w hw).mp ht)⟩
+  cases r <;> simp only [Meaning, Complexity.EstablishedPass,
+    Complexity.EstablishedFail, Complexity.Undetermined, hc, hp, hf, heP, heF]
+
+/-- The same exact world correspondence works for every declared candidate. -/
+theorem transport_all_candidates {W V A : Type}
+    {source : W → Prop} {dest : V → Prop} {map : W → V}
+    (sourceGoal : A → W → Prop) (destGoal : A → V → Prop)
+    (h : ∀ a, ExactPort source (sourceGoal a) dest (destGoal a) map) :
+    ∀ a r, Meaning source (sourceGoal a) r ↔ Meaning dest (destGoal a) r :=
+  fun a r => transport_meaning (h a) r
+
+theorem compose_port {W V U : Type}
+    {p g : W → Prop} {q h : V → Prop} {s t : U → Prop}
+    {f : W → V} {k : V → U}
+    (a : ExactPort p g q h f) (b : ExactPort q h s t k) :
+    ExactPort p g s t (fun w => k (f w)) := by
+  refine ⟨fun w hw => b.forward _ (a.forward w hw), ?_, ?_⟩
+  · intro u hu
+    obtain ⟨v, hv, rfl⟩ := b.cover u hu
+    obtain ⟨w, hw, rfl⟩ := a.cover v hv
+    exact ⟨w, hw, rfl⟩
+  · intro w hw
+    exact (a.agrees w hw).trans (b.agrees _ (a.forward w hw))
+
+/-- Four forms of reusable evidence. Universal positive/negative proofs use an
+envelope; HOLD has two concrete witnesses. An inconsistency proof uses an empty
+envelope; it is not a vacuous permit. -/
+inductive Asset (W : Type) where
+  | pass (envelope : W → Prop)
+  | fail (envelope : W → Prop)
+  | hold (positive negative : W)
+  | inconsistent (envelope : W → Prop)
+
+def Asset.verdict {W : Type} : Asset W → Verdict
+  | .pass _ => .pass
+  | .fail _ => .fail
+  | .hold _ _ => .hold
+  | .inconsistent _ => .inconsistent
+
+def Intrinsic {W : Type} (goal : W → Prop) : Asset W → Prop
+  | .pass envelope => ∀ w, envelope w → goal w
+  | .fail envelope => ∀ w, envelope w → ¬ goal w
+  | .hold p n => goal p ∧ ¬ goal n
+  | .inconsistent envelope => ¬ Complexity.Consistent envelope
+
+/-- These are CURRENT conditions: a prior approval cannot discharge them.
+For the universal verdicts a nonempty current domain is also mandatory. -/
+def Applicable {W : Type} (possible : W → Prop) : Asset W → Prop
+  | .pass envelope => Complexity.Consistent possible ∧
+      ∀ w, possible w → envelope w
+  | .fail envelope => Complexity.Consistent possible ∧
+      ∀ w, possible w → envelope w
+  | .hold p n => possible p ∧ possible n
+  | .inconsistent envelope => ∀ w, possible w → envelope w
+
+theorem current_asset_sound {W : Type} {possible goal : W → Prop} (a : Asset W)
+    (h : Intrinsic goal a) (v : Applicable possible a) :
+    Meaning possible goal a.verdict := by
+  cases a with
+  | pass envelope =>
+    exact ⟨v.1, fun w hw => h w (v.2 w hw)⟩
+  | fail envelope =>
+    exact ⟨v.1, fun w hw => h w (v.2 w hw)⟩
+  | hold p n =>
+    exact ⟨⟨p, v.1, h.1⟩, ⟨n, v.2, h.2⟩⟩
+  | inconsistent envelope =>
+    rintro ⟨w, hw⟩
+    exact h ⟨w, v w hw⟩
+
+/-- Narrowing alone does not preserve HOLD or authorize an empty world set.
+This guard states the additional witness obligation of the current verdict. -/
+def NarrowingGuard {W : Type} (current : W → Prop) : Asset W → Prop
+  | .pass _ => Complexity.Consistent current
+  | .fail _ => Complexity.Consistent current
+  | .hold p n => current p ∧ current n
+  | .inconsistent _ => True
+
+theorem narrowing_keeps_old_asset_applicable {W : Type} {old current : W → Prop}
+    (a : Asset W) (before : Applicable old a)
+    (nested : ∀ w, current w → old w) (guard : NarrowingGuard current a) :
+    Applicable current a := by
+  cases a with
+  | pass envelope => exact ⟨guard, fun w hw => before.2 w (nested w hw)⟩
+  | fail envelope => exact ⟨guard, fun w hw => before.2 w (nested w hw)⟩
+  | hold p n => exact guard
+  | inconsistent envelope => exact fun w hw => before w (nested w hw)
+
+/-- The exact same intrinsic asset supplies a verdict after a certified
+narrowing, provided its additional current guard passes. No new proof of the
+unchanged goal over the envelope is required by this semantic contract. -/
+theorem narrowing_keeps_old_asset_meaning {W : Type} {old current goal : W → Prop}
+    (a : Asset W) (proof : Intrinsic goal a) (before : Applicable old a)
+    (nested : ∀ w, current w → old w) (guard : NarrowingGuard current a) :
+    Meaning current goal a.verdict :=
+  current_asset_sound a proof (narrowing_keeps_old_asset_applicable a before nested guard)
+
+/-- Semantic completeness: a correct verdict admits an asset of these forms.
+This is existence, not a general efficient proof-search algorithm. -/
+theorem correct_verdict_has_asset {W : Type} {possible goal : W → Prop} (r : Verdict)
+    (h : Meaning possible goal r) :
+    ∃ a : Asset W, a.verdict = r ∧ Intrinsic goal a ∧ Applicable possible a := by
+  cases r with
+  | pass => exact ⟨.pass possible, rfl, h.2, h.1, fun _ hw => hw⟩
+  | fail => exact ⟨.fail possible, rfl, h.2, h.1, fun _ hw => hw⟩
+  | hold =>
+    obtain ⟨⟨p, hp, gp⟩, ⟨n, hn, gn⟩⟩ := h
+    exact ⟨.hold p n, rfl, ⟨gp, gn⟩, hp, hn⟩
+  | inconsistent => exact ⟨.inconsistent possible, rfl, h, fun _ hw => hw⟩
+
+theorem transport_current_asset {W V : Type}
+    {p g : W → Prop} {q h : V → Prop} {f : W → V}
+    (port : ExactPort p g q h f) (a : Asset W)
+    (proof : Intrinsic g a) (current : Applicable p a) :
+    Meaning q h a.verdict :=
+  (transport_meaning port a.verdict).mp (current_asset_sound a proof current)
+
+/-- A failed attempt may be provably invalid or may merely lack a verified
+result (timeout, resource limit or abandoned repair). Neither is an approval. -/
+inductive AttemptFailure {W : Type} (p g : W → Prop) where
+  | invalid (old : Asset W) (proof : ¬ (Intrinsic g old ∧ Applicable p old))
+  | unverified
+
+/-- A reuse plan must supply a currently valid asset. The fallback branch
+explicitly records a failed attempt and a rebuilt valid asset. The direct
+cost is the *assigned* cost of independently qualifying the same request.
+A reuse charge includes port/current-context checks, repair attempts and
+verification; unsuccessful attempts must pay that charge PLUS direct rebuild.
+Tags and assigned costs do not themselves verify historical availability,
+actual invocation/proof lineage or causal work saved; those require a log. -/
+inductive Plan {W : Type} (possible goal : W → Prop) where
+  | direct (asset : Asset W) (intrinsic : Intrinsic goal asset)
+      (applicable : Applicable possible asset) (directCost : Nat)
+  | reused (asset : Asset W) (intrinsic : Intrinsic goal asset)
+      (applicable : Applicable possible asset)
+      (directCost check repair verify : Nat)
+  | fallback (reason : AttemptFailure possible goal) (asset : Asset W) (intrinsic : Intrinsic goal asset)
+      (applicable : Applicable possible asset)
+      (directCost check repair verify : Nat)
+
+def Plan.asset {W : Type} {p g : W → Prop} : Plan p g → Asset W
+  | .direct a _ _ _ => a
+  | .reused a _ _ _ _ _ _ => a
+  | .fallback _ a _ _ _ _ _ _ => a
+
+def Plan.bill {W : Type} {p g : W → Prop} : Plan p g → Nat
+  | .direct _ _ _ d => d
+  | .reused _ _ _ _ c r v => c + r + v
+  | .fallback _ _ _ _ d c r v => d + (c + r + v)
+
+def Plan.baseline {W : Type} {p g : W → Prop} : Plan p g → Nat
+  | .direct _ _ _ d => d
+  | .reused _ _ _ d _ _ _ => d
+  | .fallback _ _ _ _ d _ _ _ => d
+
+def Plan.avoidedBuild {W : Type} {p g : W → Prop} : Plan p g → Nat
+  | .direct _ _ _ _ => 0
+  | .reused _ _ _ d _ _ _ => d
+  | .fallback _ _ _ _ _ _ _ _ => 0
+
+def Plan.extraWork {W : Type} {p g : W → Prop} : Plan p g → Nat
+  | .direct _ _ _ _ => 0
+  | .reused _ _ _ _ c r v => c + r + v
+  | .fallback _ _ _ _ _ c r v => c + r + v
+
+theorem plan_sound {W : Type} {p g : W → Prop} (plan : Plan p g) :
+    Meaning p g plan.asset.verdict := by
+  cases plan with
+  | direct a h v _ => exact current_asset_sound a h v
+  | reused a h v _ _ _ _ => exact current_asset_sound a h v
+  | fallback _ a h v _ _ _ _ => exact current_asset_sound a h v
+
+theorem plan_bill_balance {W : Type} {p g : W → Prop} (plan : Plan p g) :
+    plan.bill + plan.avoidedBuild = plan.baseline + plan.extraWork := by
+  cases plan <;> simp only [Plan.bill, Plan.avoidedBuild, Plan.baseline, Plan.extraWork] <;> omega
+
+/-- A trace may contain distinct goals, worlds and exact cross-domain
+correspondences. A plan always certifies its own current task. -/
+structure Stage (W V S O : Type) where
+  sourcePossible : W → Prop
+  sourceGoal : W → Prop
+  destPossible : V → Prop
+  destGoal : V → Prop
+  map : W → V
+  port : ExactPort sourcePossible sourceGoal destPossible destGoal map
+  plan : Plan sourcePossible sourceGoal
+  newDuty : S → Prop
+  nextOwner : S → O
+  evidenceCurrent : Prop
+  authorized : Prop
+
+/-- External authenticated evidence and current authority are separate gates;
+neither is inferred from the mathematical plan or its economic charge. -/
+def Stage.eligible {W V S O : Type} (s : Stage W V S O) : Prop :=
+  Meaning s.destPossible s.destGoal .pass ∧ s.evidenceCurrent ∧ s.authorized
+
+theorem stage_preserves_verdict {W V S O : Type} (s : Stage W V S O) :
+    Meaning s.destPossible s.destGoal s.plan.asset.verdict :=
+  (transport_meaning s.port s.plan.asset.verdict).mp (plan_sound s.plan)
+
+/-- Any separately qualified direct result for the current destination
+agrees exactly with the selected transported verdict. -/
+theorem stage_agrees_with_qualified_direct {W V S O : Type} (s : Stage W V S O)
+    (direct : Verdict) (h : Meaning s.destPossible s.destGoal direct) :
+    s.plan.asset.verdict = direct :=
+  meaning_unique (stage_preserves_verdict s) h
+
+theorem stage_eligibility_exact {W V S O : Type} (s : Stage W V S O) :
+    s.eligible ↔ s.plan.asset.verdict = .pass ∧ s.evidenceCurrent ∧ s.authorized := by
+  constructor
+  · intro h
+    exact ⟨stage_agrees_with_qualified_direct s .pass h.1, h.2⟩
+  · rintro ⟨hr, he, ha⟩
+    have valid := stage_preserves_verdict s
+    rw [hr] at valid
+    exact ⟨valid, he, ha⟩
+
+/-- A review/transfer phase deliberately has no closure constructor. Discharge
+requires the separate currently valid source-bound receipt already formalized
+in Responsibility.closeCertified, not an economic or numerical proof. -/
+def afterStages {W V S O A G : Type} (l : Responsibility.Ledger S O A G) :
+    List (Stage W V S O) → Responsibility.Ledger S O A G
+  | [] => l
+  | s :: tail =>
+      afterStages (Responsibility.transfer (Responsibility.review l s.newDuty) s.nextOwner) tail
+
+theorem trace_preserves_duty_anchor_origin {W V S O A G : Type}
+    (l : Responsibility.Ledger S O A G) (stages : List (Stage W V S O)) (i : S) :
+    (afterStages l stages).anchor = l.anchor ∧
+    (afterStages l stages).sourceOrigin i = l.sourceOrigin i ∧
+    (l.pending i → (afterStages l stages).pending i) := by
+  induction stages generalizing l with
+  | nil => exact ⟨rfl, rfl, id⟩
+  | cons s tail ih =>
+    have h := ih (Responsibility.transfer (Responsibility.review l s.newDuty) s.nextOwner)
+    exact ⟨h.1, h.2.1, fun hp => h.2.2 (Or.inl hp)⟩
+
+theorem new_duty_survives_suffix {W V S O A G : Type}
+    (l : Responsibility.Ledger S O A G) (s : Stage W V S O)
+    (tail : List (Stage W V S O)) (i : S) (h : s.newDuty i) :
+    (afterStages l (s :: tail)).pending i := by
+  exact (trace_preserves_duty_anchor_origin
+    (Responsibility.transfer (Responsibility.review l s.newDuty) s.nextOwner)
+    tail i).2.2 (Or.inr h)
+
+theorem trace_pending_blocks_finalization {W V S O A G : Type}
+    (l : Responsibility.Ledger S O A G) (stages : List (Stage W V S O))
+    (i : S) (h : l.pending i) (pass auth executed effect : Prop) :
+    ¬ Responsibility.Finalized (afterStages l stages) pass auth executed effect :=
+  Responsibility.unresolved_duty_blocks_finalization _ _ _ _ _ i
+    ((trace_preserves_duty_anchor_origin l stages i).2.2 h)
+
+theorem trace_bill_balance {W V S O : Type}
+    (stages : List (Stage W V S O)) :
+    Economics.sumOn stages (fun s => s.plan.bill) +
+      Economics.sumOn stages (fun s => s.plan.avoidedBuild) =
+    Economics.sumOn stages (fun s => s.plan.baseline) +
+      Economics.sumOn stages (fun s => s.plan.extraWork) := by
+  induction stages with
+  | nil => rfl
+  | cons s tail ih =>
+    simp only [Economics.sumOn]
+    have bal := plan_bill_balance s.plan
+    omega
+
+/-- Exact break-even including initial extra asset cost, all reuse checks,
+repairs and failed attempts: the latter count even when a full rebuild follows.
+The reference direct baseline is the sum of assigned same-quality direct costs. -/
+theorem trace_strict_savings_iff {W V S O : Type}
+    (stages : List (Stage W V S O)) (setup : Nat) :
+    setup + Economics.sumOn stages (fun s => s.plan.bill) <
+      Economics.sumOn stages (fun s => s.plan.baseline) ↔
+    setup + Economics.sumOn stages (fun s => s.plan.extraWork) <
+      Economics.sumOn stages (fun s => s.plan.avoidedBuild) := by
+  have h := trace_bill_balance stages
+  omega
+
+/-- Distinct fixed costs may be included on BOTH sides, e.g. for prospective
+customer adoption versus provider development cost, provided the units match. -/
+theorem trace_strict_savings_with_both_setups {W V S O : Type}
+    (stages : List (Stage W V S O)) (assetSetup directSetup : Nat) :
+    assetSetup + Economics.sumOn stages (fun s => s.plan.bill) <
+      directSetup + Economics.sumOn stages (fun s => s.plan.baseline) ↔
+    assetSetup + Economics.sumOn stages (fun s => s.plan.extraWork) <
+      directSetup + Economics.sumOn stages (fun s => s.plan.avoidedBuild) := by
+  have h := trace_bill_balance stages
+  omega
+
+/-- If a failed attempt takes positive assigned resources, the subsequent full
+rebuild is strictly more expensive than immediately rebuilding. -/
+theorem fallback_strictly_costs_more {W : Type} {p g : W → Prop}
+    (reason : AttemptFailure p g)
+    (asset : Asset W) (h : Intrinsic g asset) (v : Applicable p asset)
+    (d c r k : Nat) (positive : 0 < c + r + k) :
+    d < (Plan.fallback reason asset h v d c r k).bill := by
+  simp only [Plan.bill]
+  omega
+
+/-- The lifecycle conjunction uses the actual per-stage checked plan and exact
+world port; it is not a separate, assumed equality of the output lists.
+All verdicts transport, all old source duties persist in the no-closure phase,
+and strict economic saving holds exactly at the charged-cost boundary. -/
+theorem qualified_lifecycle {W V S O A G : Type}
+    (l : Responsibility.Ledger S O A G) (stages : List (Stage W V S O)) (setup : Nat) :
+    (∀ s, s ∈ stages → Meaning s.destPossible s.destGoal s.plan.asset.verdict ∧
+      (∀ direct, Meaning s.destPossible s.destGoal direct → s.plan.asset.verdict = direct) ∧
+      (s.eligible ↔ s.plan.asset.verdict = .pass ∧ s.evidenceCurrent ∧ s.authorized)) ∧
+    (∀ i, (afterStages l stages).anchor = l.anchor ∧
+      (afterStages l stages).sourceOrigin i = l.sourceOrigin i ∧
+      (l.pending i → (afterStages l stages).pending i)) ∧
+    (setup + Economics.sumOn stages (fun s => s.plan.bill) <
+      Economics.sumOn stages (fun s => s.plan.baseline) ↔
+      setup + Economics.sumOn stages (fun s => s.plan.extraWork) <
+      Economics.sumOn stages (fun s => s.plan.avoidedBuild)) :=
+  ⟨fun s _ => ⟨stage_preserves_verdict s, stage_agrees_with_qualified_direct s, stage_eligibility_exact s⟩,
+   fun i => trace_preserves_duty_anchor_origin l stages i,
+   trace_strict_savings_iff stages setup⟩
+
+/-- A two-world regression: a proof valid on the old singleton cannot be
+reused after the formerly excluded world becomes possible. -/
+theorem widened_world_rejects_stale_asset :
+    Intrinsic (fun b : Bool => b = false) (.pass (fun b => b = false)) ∧
+    Applicable (fun b : Bool => b = false) (.pass (fun b => b = false)) ∧
+    ¬ Applicable (fun _ : Bool => True) (.pass (fun b => b = false)) ∧
+    Meaning (fun _ : Bool => True) (fun b => b = false) .hold := by
+  refine ⟨fun _ hb => hb, ⟨⟨false, rfl⟩, fun _ hb => hb⟩, ?_, ?_⟩
+  · intro h
+    exact Bool.noConfusion (h.2 true True.intro)
+  · exact ⟨⟨false, True.intro, rfl⟩, ⟨true, True.intro, by decide⟩⟩
+
+end AssuranceEconomics.AssetLifecycle
+
 /-! ## Automatic audit of every project declaration in the kernel environment -/
 
 open Lean in
