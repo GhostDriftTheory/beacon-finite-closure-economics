@@ -310,6 +310,26 @@ Leanには128通りの可能世界マスクに対する下界証明書を含め�
 
 関連する比較実験は、READMEの5.2節および別添の研究成果アーカイブに収録する。合成モデルの機械処理・演算回数と人間工数は区別する。
 
+### 10.2 保証資産を独立検査する実行モデル（補足研究）
+
+[AssetLifecycleVerifier.lean](examples/asset-lifecycle/AssetLifecycleVerifier.lean) は、上記の公開数理に基づくLeanの検査関数を実行する補足研究である。保証提供者と検証者の役割、検証者の内容束縛・現在の認可、可能世界の更新、全候補の移植条件、内在的証明と現在適用を区別する。合成データ生成と実行結果の照合はPythonが行い、数理判断はLeanで行う。
+
+代表的な追加定理は以下のとおりである。
+
+| 検証事項 | 代表的な定理 |
+|---|---|
+| 内在性・現在適用・候補移植の判定 | `certify_accept_iff`、`reusable_iff`、`runtime_transports_menu`、`actual_review_sound` |
+| 証拠からの世界生成・失効 | `world_exact`、`live_loss_expands` |
+| 責任発生・出自保存・個別解消 | `actual_review_creates_duty`、`step_keeps_old_origin`、`step_removal_requires_closure`、`no_closures_preserve_pending` |
+| 最終確定の意味・履歴順序 | `final_exact`、`successful_finalization`、`finalized_trace_ordered` |
+| 実際の再受入れ・構築・費用条件 | `repeated_has_prior_exact_raw`、`buildAsset_valid`、`strict_saving_exact` |
+
+初期状態からの有限履歴において最終確定が成功したなら、当該審査世代で認可された実行イベントと効果確認イベントが順序を守って存在し、未解消責任が存在しない。これは外界の効果そのものをLeanが観測したという主張ではない。合計条件を保つ射影が個別額条件を保つとは限らず、現在のHOLDを再判定できても旧証人を失ったHOLD資産は自動的には再利用できない。新PASSの取得や担当の承継も旧義務を消去しない。
+
+橋渡し35定理と新規60定理のLeanカーネル検査、新規60定理の依存公理監査、9合成シナリオ／60アクション／488個の実行結果検査を行った。3負荷×5方式×5反復×400要求の判定列は各負荷内で全方式一致した。400回の資産キャッシュ方式では内在的証明確認の呼出しが1回になる一方、現在適用・認可は都度確認する。失敗時の直接再構築を含めて測定した結果、三負荷とも直接判定及び直接判定キャッシュ方式の方が速かった。保証資産の資格、回避できた作業、実際の費用優位を区別する。
+
+[公開README第3.2節](README.md#32-from-formal-assurance-to-independently-checkable-assets)に測定値を示す。[再現スクリプト](examples/asset-lifecycle/reproduce.py)と[観測結果](examples/asset-lifecycle/observed_results.zip)を併せて公開する。合成ケースにおける識別子・証拠と権限・時刻・実行・効果の記録は外部信頼入力であり、制度上の独立性、第三者認証、法的責任解消、監査基準適合、永続台帳の安全性、商用費用優位を証明したものではない。
+
 ## 11. 検証・依存・公開範囲
 
 ### 11.1 ビルド
@@ -336,9 +356,17 @@ Lean 4.19.0に固定する。依存は同梱の `Std` と `Lean` だけで、`la
 
 これらの未完部分を、一般定理や別の小さな具体例が証明できたことによって埋まったと見なすことはしない。
 
-### 11.3 八つの公開ファイル
+### 11.3 八つの基幹公開ファイルと実行検証補足
 
-`README.md`、`research_report.md`、`index.html`、`AssuranceEconomics.lean`、`lean-toolchain`、`lakefile.toml`、`lake-manifest.json`、`.github/workflows/verify.yml` の8ファイルとする。別添研究アーカイブはGitHub Releaseの添付資産とし、このLeanパッケージへの依存・内部同期記録・ビルド生成物・追加の追跡ファイルは作らない。
+`README.md`、`research_report.md`、`index.html`、`AssuranceEconomics.lean`、`lean-toolchain`、`lakefile.toml`、`lake-manifest.json`、`.github/workflows/verify.yml` の8基幹ファイルを維持する。実行検証補足は `examples/asset-lifecycle/` 内の3ファイル（Leanソース、再現用スクリプト、合成観測結果のZIP）にまとめた。補足研究は基幹Leanの依存ではなく、元の基幹ソースは変更しない。従来の別添研究アーカイブは引き続きRelease添付資産とし、非公開実装・内部同期記録・ビルド生成物は公開しない。
+
+補足も再現する場合は、リポジトリのルートで以下を実行する（Lean 4.19.0とPython 3標準ライブラリのみ）。
+
+```sh
+lake env python3 examples/asset-lifecycle/reproduce.py
+# 時間測定も再実行する場合
+lake env python3 examples/asset-lifecycle/reproduce.py --benchmark
+```
 
 ## 12. 公開一次資料と版の対応
 

@@ -36,7 +36,8 @@ jobs:
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.19.0'
           lean --version
           lake --version
-          test "$(git ls-files | wc -l)" -eq 8
+          test "$(git ls-files | wc -l)" -eq 11
+          test "$(git ls-files examples/asset-lifecycle | wc -l)" -eq 3
       - name: Build all proofs with warnings as errors
         shell: bash
         run: |
@@ -49,3 +50,8 @@ jobs:
           set -euo pipefail
           lake env lean -DwarningAsError=true AssuranceEconomics.lean 2>&1 | tee "$RUNNER_TEMP/proof-audit.log"
           grep -F 'AXIOM AUDIT PASSED:' "$RUNNER_TEMP/proof-audit.log"
+      - name: Verify independent asset verifier and replay synthetic evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEAN="$(lean --print-prefix)/bin/lean" lake env python3 examples/asset-lifecycle/reproduce.py

@@ -16,9 +16,11 @@ The central question is:
 
 The objective is not to make every decision automatically, to guarantee every possible AI behavior, or to minimize cost by weakening a requirement. It is to make responsible operation economically sustainable under explicitly declared conditions.
 
-**One Lean source · 208 explicit theorem declarations · 8 tracked files · no external Lake packages or Python dependency.**
+**Core theory: one Lean source · 208 explicit theorem declarations · eight core files · no external Lake packages or Python dependency.**
 
-[Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction) · [CoffeeBench economic break-even analysis](#51-coffeebench-empirical-conditions-for-economic-advantage)
+**New executable research companion — [Independent Assurance Asset Verification](#32-from-formal-assurance-to-independently-checkable-assets).** A formally justified result can become an assurance asset: another verifier can check whether it still applies under its current evidence, requirements and authority.
+
+[Mathematical report (日本語)](research_report.md) · [Formal proofs](AssuranceEconomics.lean) · [Verification](#6-verification-and-reproduction) · [CoffeeBench economic break-even analysis](#51-coffeebench-empirical-conditions-for-economic-advantage) · [Executable asset verifier](examples/asset-lifecycle/AssetLifecycleVerifier.lean)
 
 ## 1. Five economic principles
 
@@ -160,6 +162,41 @@ S_D+E<S_C+B.
 $$
 
 `qualified_lifecycle` connects the current per-stage proof, exact world correspondence, equality with any qualified direct verdict, external permission gates, no-closure duty trace and this charged-cost boundary. These are conditional theorems for declared tasks; the plan constructors do not prove that a tagged reused asset was historically available or actually invoked. Such provenance, failed and incomplete tasks, actual effort and prices require separate observation. No general real-world economic or product advantage follows.
+
+### 3.2. From formal assurance to independently checkable assets
+
+**Assurance should be independently checkable, maintainable and conditionally reusable.** This matters to audit firms, internal audit teams and other assurance providers: a proof produced by one party must be evaluated against the verifier's own current evidence, declared requirements and authority.
+
+The [executable lifecycle companion](examples/asset-lifecycle/AssetLifecycleVerifier.lean) connects the public `AssetLifecycle` and `Responsibility` semantics to the Lean functions that actually perform the review. Python generates the synthetic fixtures and checks replay outputs; it is not a second judgment engine.
+
+| Capability | What is checked in the declared finite model |
+|---|---|
+| Independent verification | Provider and verifier are distinct modeled roles. Exact asset-content binding, verifier-side authorization, current possible worlds and the transport condition for the full declared candidate menu are checked separately from the intrinsic proof. A qualified reuse agrees with qualified direct judgment. |
+| Evidence and asset lifecycle | Expiry or withdrawal can expand the possible worlds and invalidate a former PASS. A HOLD whose witness is lost cannot be reused simply because a new direct verdict is also HOLD. |
+| Responsibility continuity | A new PASS or a change of holder does not close an outstanding duty. A closure requires its own matching authorized receipt and removes only that source. |
+| Finalization | For any finite trace from the initialized state, successful finalization entails accepted execution and effect-confirmation events in that order within the final review epoch, with no pending duty. |
+
+The significance is the ability to **check the conditions of reuse and responsibility continuity through an executable verifier**, rather than rely on a proof label, a provider's assertion or a matching verdict alone. This is a concrete research foundation for verifier-side assurance infrastructure.
+
+**Reproducible evidence (Lean 4.19.0, synthetic data only)**
+
+- 95 explicit theorem declarations in the companion: 35 bridge lemmas and 60 new named lifecycle-runtime theorems, all kernel-checked. The named 60-theorem dependency audit permits only the standard axioms used by the core proof package.
+- 9 scenarios, 60 actions and 488 regression assertions, including lost evidence and HOLD witnesses, invalid transport, unauthorized reviews, wrong-owner and stale receipts, duplicate closure and post-finalization expiry.
+- 30,000 evaluated requests (3 workloads × 5 methods × 5 repeats × 400 requests); complete verdict sequences agree across the five methods for each workload. In each 400-request asset-cache run, intrinsic asset certification calls fell from 400 to 1. Current applicability and authorization were still checked per request; fallback reconstruction was performed and included in elapsed time when reuse failed.
+
+| Median elapsed ms per 400 synthetic requests | PASS | FAIL | Mixed |
+|---|---:|---:|---:|
+| Direct judgment | 46.321 | 1,450.101 | 46.780 |
+| Direct judgment with context memoization | 43.304 | 1,447.187 | 43.609 |
+| Direct finite-asset construction | 46.479 | 1,587.247 | 44.793 |
+| Asset reuse with repeated intrinsic check | 92.331 | 3,104.230 | 93.267 |
+| Asset reuse with certified intrinsic cache | 61.053 | 2,855.954 | 70.634 |
+
+These are recorded Lean-runtime measurements, not human work estimates. The direct and direct-memoized alternatives were faster on all three workloads. Reuse qualification, construction/checking work avoided, and economic advantage are distinct questions. The evidence does not establish a total-cost or product advantage.
+
+**Research boundary.** Actor identity, evidence authenticity, the clock, authorization and real execution/effect are trusted external inputs in this synthetic model. The program is not a production authentication or persistent ledger system; it is not third-party certification, proof of institutional independence or audit-standard compliance. It is intended only for synthetic input: the trace records the read asset content. Commercial deployment and actual audit outcomes require independent validation.
+
+[Browse the Lean verifier and proofs](examples/asset-lifecycle/AssetLifecycleVerifier.lean) · [Reproduction script](examples/asset-lifecycle/reproduce.py) · [Recorded evidence (ZIP)](examples/asset-lifecycle/observed_results.zip)
 
 ## 4. Relationship to established research and engineering practice
 
@@ -308,7 +345,7 @@ lake --wfail build
 lake env lean -DwarningAsError=true AssuranceEconomics.lean
 ```
 
-The pinned toolchain is **Lean 4.19.0**. Imports are `Std` and `Lean`, both supplied with the toolchain. There are no external Lake packages or Python dependencies.
+The pinned toolchain is **Lean 4.19.0**. The core theory imports `Std` and `Lean`, both supplied with the toolchain; it has no external Lake packages or Python dependency. The separate executable companion uses Python 3 (standard library only) to generate synthetic fixtures and orchestrate reproducible Lean execution.
 
 The delivered Lean source contains **208 explicit theorem declarations**. Its automatic dependency audit also covers generated declarations. The recorded local run reports:
 
@@ -318,9 +355,19 @@ AXIOM AUDIT PASSED: 445 theorems; 797 safe project declarations.
 
 The audit covers every theorem and safe definition in the `AssuranceEconomics` namespace, rejecting project logical axiom declarations and transitive dependencies outside `propext`, `Quot.sound` and `Classical.choice`. Finite certificates use ordinary kernel-checked proof terms, not native-evaluation proof shortcuts. The declaration counts are verification metadata, not a metric of novelty or economic impact.
 
-Both commands passed for the delivered source before publication. The CI workflow repeats them with warnings treated as errors on pushes and pull requests, and can be dispatched manually. The badge reports the repository's actual CI status once available; this README does not assert a successful remote run before upload.
+Both commands passed for the delivered core source before publication. The CI workflow repeats them with warnings treated as errors on pushes and pull requests, and also builds, audits and replays the executable asset companion. It can be dispatched manually. The badge reports the repository's actual CI status; it does not imply that the timed benchmarks are rerun on every commit.
 
-### Eight tracked files
+The optional companion can also be reproduced from the repository root:
+
+```sh
+lake env python3 examples/asset-lifecycle/reproduce.py
+# Optional: rerun the recorded benchmark workload (timings will vary).
+lake env python3 examples/asset-lifecycle/reproduce.py --benchmark
+```
+
+The replay verifies the nine recorded deterministic traces and checks the archived pointwise benchmark results; wall-clock timings are rerun only with `--benchmark`.
+
+### Eight core files and one compact executable companion
 
 | File | Purpose |
 |---|---|
@@ -333,7 +380,7 @@ Both commands passed for the delivered source before publication. The CI workflo
 | [lake-manifest.json](lake-manifest.json) | Empty external dependency lock |
 | [.github/workflows/verify.yml](.github/workflows/verify.yml) | CI build and audit |
 
-The formal package remains eight tracked files. The companion lifecycle studies are distributed separately as release evidence, not imported by the proof package. The earlier private Python implementation remains outside the formal distribution. All mathematical examples in this Lean package are reproducible using the Lean source alone.
+The eight core files remain; the [executable companion](examples/asset-lifecycle/) adds only three files in one subdirectory (the browsable Lean source, a standard-library reproduction script and a compressed record of the synthetic execution results). The earlier companion studies are still distributed separately as release evidence. The new companion imports the core theorem source, not the other way around. The private Python implementation and commercial technologies remain outside this distribution. The core mathematical examples remain reproducible using the core Lean source alone.
 
 ### Relationship to the two foundations repositories
 
@@ -358,6 +405,8 @@ Propane、MDP最小化、費用付き能動学習、ACCESS、ScenicProverは、�
 **「必ず安くなる」ことではなく、どの条件で省けるか、どの区別は省けないか、いつ同じ費用になるかを明示すること**が本研究の価値です。Leanの費用数値は仮想価格による限定モデルのもので、実測値ではありません。同じ適応手段を持つ既存方式は同じ最適値を達成でき、独立した強い既存方式に対する総費用優位や人的負担の削減は未立証です。詳細は[研究報告書](research_report.md)と[Lean本体](AssuranceEconomics.lean)を参照してください。
 
 さらに、[CoffeeBenchの補足分析（第5.1節）](#51-coffeebench-empirical-conditions-for-economic-advantage)では、双方が所定の品質基準を満たした比較実験でDの総トークン数が10.957%少なかった実測値を起点に、API料金・導入費・保守費・人的工数を含む経済的優位の成立条件を導出しています。例えば、出力単価が通常入力単価の4倍なら、キャッシュ入力単価が通常入力単価の約1.091%を超える料金体系では、観測された利用量に対するDのAPI費用が低くなります。実際の総費用や人的負荷の削減は未測定であり、Beacon×有限閉包固有の優位を示すものではありません。数理的根拠、比較実験、企業採用の損益分岐条件を接続する補足分析です。
+
+**独立検証可能な保証資産への発展（第3.2節）**：今回の追加成果は、保証提供者から証明を受領した検証者が、自らの宣言条件、現時点の証拠・権限のもとで、保証資産の適用可否を検査する合成モデルです。形式証明したLean検査関数をそのまま実行し、証拠失効後の旧資産の適用不能、新しいPASSの取得と旧責任の個別解消の分離、同じ審査世代における実行・効果確認・最終確定を接続しました。監査法人や内部監査部門が使用する独立検証基盤への研究上の足掛かりです。既存の橋渡し35定理に加え、新規60定理と合成シナリオの488件の検査が成功しました。比較実験で資産の内在的証明確認回数は400回から1回に減りましたが、直接判定方式より速くなることは確認できませんでした。実世界の第三者認証、制度上の独立性、監査基準への適合や費用削減率を証明するものではありません。[実行コードと再現資料](examples/asset-lifecycle/)を公開しています。
 
 ## How to cite
 
