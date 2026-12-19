@@ -36,8 +36,39 @@ jobs:
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.19.0'
           lean --version
           lake --version
-          test "$(git ls-files | wc -l)" -eq 11
-          test "$(git ls-files examples/asset-lifecycle | wc -l)" -eq 3
+          # Exact public-source allowlist: no duplicate upstream files, generated
+          # Lean outputs, loose logs, caches or private research material.
+          cat > "$RUNNER_TEMP/expected-files.txt" <<'EOF'
+          .github/workflows/verify.yml
+          AssuranceEconomics.lean
+          README.md
+          examples/asset-lifecycle/AssetLifecycleVerifier.lean
+          examples/asset-lifecycle/observed_results.zip
+          examples/asset-lifecycle/performance/README.md
+          examples/asset-lifecycle/performance/benchmarks/PreparedBench.lean
+          examples/asset-lifecycle/performance/benchmarks/UniformBench.lean
+          examples/asset-lifecycle/performance/benchmarks/delta_benchmark.py
+          examples/asset-lifecycle/performance/benchmarks/make_bench_fixtures.py
+          examples/asset-lifecycle/performance/benchmarks/validate_results.py
+          examples/asset-lifecycle/performance/observed_results.zip
+          examples/asset-lifecycle/performance/proofs/AssetPerformance.lean
+          examples/asset-lifecycle/performance/proofs/DeltaCounts.lean
+          examples/asset-lifecycle/performance/proofs/IndexedLifecycle.lean
+          examples/asset-lifecycle/performance/proofs/IndexedTrace.lean
+          examples/asset-lifecycle/performance/proofs/PreparedIndex.lean
+          examples/asset-lifecycle/performance/proofs/PreparedTrace.lean
+          examples/asset-lifecycle/performance/proofs/UniformIndex.lean
+          examples/asset-lifecycle/performance/reproduce.py
+          examples/asset-lifecycle/reproduce.py
+          index.html
+          lake-manifest.json
+          lakefile.toml
+          lean-toolchain
+          research_report.md
+          EOF
+          LC_ALL=C git ls-files | LC_ALL=C sort > "$RUNNER_TEMP/actual-files.txt"
+          LC_ALL=C sort "$RUNNER_TEMP/expected-files.txt" > "$RUNNER_TEMP/expected-files.sorted"
+          diff -u "$RUNNER_TEMP/expected-files.sorted" "$RUNNER_TEMP/actual-files.txt"
       - name: Build all proofs with warnings as errors
         shell: bash
         run: |
@@ -55,3 +86,9 @@ jobs:
         run: |
           set -euo pipefail
           LEAN="$(lean --print-prefix)/bin/lean" lake env python3 examples/asset-lifecycle/reproduce.py
+      - name: Verify exact assurance asset performance companion
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEAN="$(lean --print-prefix)/bin/lean" lake env python3 examples/asset-lifecycle/performance/reproduce.py
+          git diff --exit-code
